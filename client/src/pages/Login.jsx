@@ -2,10 +2,19 @@ function Login() {
   return (
     <>
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-black to-slate-950 text-white flex flex-col items-center justify-center px-4 ">
-        <div className="flex flex-col items-start justify-center ">
-          <div className="mb-1"><h1 className="text-3xl font-bold">DevCollab.</h1></div>
-          <div className="mb-8"><h4 className="text-lg tracking-widest text-gray-400">ACCELERATING ENGINEERING VELOCITY</h4></div>
+        <div className="flex items-center gap-4 mb-8">
+
+          <div className="h-12 w-[2px] bg-blue-500"></div>
+
+          <div>
+            <h1 className="text-3xl font-bold">DevCollab.</h1>
+            <p className="text-sm tracking-widest text-gray-400">
+              ACCELERATING ENGINEERING VELOCITY
+            </p>
+          </div>
+
         </div>
+
         <div className="w-full max-w-md bg-white/10 backdrop-blur-xl border border-white/10 rounded-2xl p-6 shadow-2xl">
           <div className="mb-4">
             <h2 className="text-xl font-bold ">Welcome Back</h2>
@@ -20,14 +29,14 @@ function Login() {
               <label className="text-xs tracking-widest text-gray-400">PASSWORD</label>
               <span className="text-sm text-blue-400 cursor-pointer">Forgot Password?</span>
             </div>
-         
-              <input type="password" placeholder="......." className="w-full p-3 rounded-lg bg-black/60 border border-white/10 outline-none" />
-            
+
+            <input type="password" placeholder="......." className="w-full p-3 rounded-lg bg-black/60 border border-white/10 outline-none" />
+
           </div>
           <button className="w-full mt-4 p-3 rounded-lg bg-blue-400 font-semibold hover:opacity-90 transition text-black"> Login to Dashboard</button>
           <div className="text-center mt-6 text-sm text-gray-400">
-            New to the Platfrom?   
-             <span className="text-white font-semibold cursor-pointer">    Register for Access </span>
+            New to the Platfrom?
+            <span className="text-white font-semibold cursor-pointer">    Register for Access </span>
           </div>
         </div>
 
