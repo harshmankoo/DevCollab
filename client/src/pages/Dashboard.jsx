@@ -1,5 +1,9 @@
+import DashboardLayout from "../Layouts/DashBoardLayout";
+
 function Dashboard() {
-  return <h1>Welcome to Dashboard</h1>;
+  return <>
+  <DashboardLayout/>
+  </>
 }
 
 export default Dashboard;

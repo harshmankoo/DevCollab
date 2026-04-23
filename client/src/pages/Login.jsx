@@ -82,7 +82,7 @@ function Login() {
             )}
 
           </div>
-          <div> <a href=""></a>
+          <div> <a href="/dashboard"></a>
             <button className="w-full mt-4 p-2.5 rounded-lg bg-blue-400 font-semibold hover:opacity-90 transition text-black"  > Login to Dashboard</button>
           </div>
           <div className="text-center mt-6 text-sm text-gray-400">
