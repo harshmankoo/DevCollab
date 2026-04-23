@@ -1,7 +1,7 @@
 function Navbar (){
     return (
         <>
-            <div className="h-15 bg-gray-900 text-white flex items-center justify-between px-6 border border-b border-white/10 ">
+            <div className="h-16 bg-[#0b0f17] text-white flex items-center justify-between px-6 border border-b border-white/10  ">
                 {/* leftside */}
                <div>
                 <h1 className="text-lg font-semibold">DashBoard</h1>
