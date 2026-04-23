@@ -1,0 +1,77 @@
+import {
+  Folder,
+  User,
+  Code,
+  MessageCircle,
+  Settings,
+  LogOut,
+} from "lucide-react";
+import { NavLink } from "react-router-dom";
+
+function Sidebar() {
+  return (
+    <div className="h-screen w-55 bg-gray-900 text-white flex flex-col justify-between p-4">
+      <div>
+        <div className="mb-8">
+          <h1 className="text-xl font-semibold text-blue-500">DevCollab</h1>
+          <span className="text-sm text-gray-400">v1.0.4</span>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <NavLink
+            to="/projects"
+            className="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-300 hover:bg-white/5"
+          >
+            <Folder size={18} />
+            <span>Projects</span>
+          </NavLink>
+
+          <NavLink
+            to="/profile"
+            className="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-300 hover:bg-white/5"
+          >
+            <User size={18} />
+            <span>Profile</span>
+          </NavLink>
+
+          <NavLink
+            to="/snippets"
+            className="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-300 hover:bg-white/5"
+          >
+            <Code size={18} />
+            <span>Snippets</span>
+          </NavLink>
+
+          <NavLink
+            to="/direct-messages"
+            className="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-300 hover:bg-white/5"
+          >
+            <MessageCircle size={18} />
+            <span>Direct Messages</span>
+          </NavLink>
+
+          <NavLink
+            to="/settings"
+            className="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-300 hover:bg-white/5"
+          >
+            <Settings size={18} />
+            <span>Settings</span>
+          </NavLink>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <button className="w-full py-3 rounded-lg bg-blue-500 hover:bg-blue-600 cursor-pointer">
+          New Project
+        </button>
+
+        <button className="flex items-center gap-3 w-full text-gray-400 border-t border-gray-700 pt-3 hover:text-white">
+          <LogOut size={18} />
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default Sidebar;
