@@ -16,7 +16,7 @@ export default function ProjectPage() {
             </div>
 
             <div className="mt-10 ">
-                <h1 className="text-xl font-semibold mb-4">FILES</h1>
+                <h1 className="text-xl font-semibold mb-4 text-white">FILES</h1>
 
                 <div className="grid grid-cols-3 gap-4">
                     {MockFiles.map((file) => (
