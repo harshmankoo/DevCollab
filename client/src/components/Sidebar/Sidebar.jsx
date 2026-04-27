@@ -10,7 +10,7 @@ import { NavLink } from "react-router-dom";
 
 function Sidebar() {
   return (
-    <div className="h-screen w-55 bg-gray-900 text-white flex flex-col justify-between p-4">
+    <div className="h-screen w-60 bg-gray-900 text-white flex flex-col justify-between p-4">
       <div>
         <div className="mb-8">
           <h1 className="text-xl font-semibold text-blue-500">DevCollab</h1>

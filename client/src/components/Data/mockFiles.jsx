@@ -1,0 +1,58 @@
+const MockFiles = [
+    {
+        id: 1,
+        name: "system design.pdf",
+        type: "PDF",
+        size: "2.4MB",
+        uploadedBy: "Harshdeep",
+        date: "23 Apr 2026",
+        category: "Documentation",
+    },
+     {
+    id: 2,
+    name: "landing-page.zip",
+    type: "ZIP",
+    size: "12.8 MB",
+    uploadedBy: "Aman",
+    date: "22 Apr 2026",
+    category: "Source File",
+  },
+  {
+    id: 3,
+    name: "brand-guidelines.md",
+    type: "Markdown",
+    size: "320 KB",
+    uploadedBy: "Rohit",
+    date: "21 Apr 2026",
+    category: "Docs",
+  },
+    {
+        id: 4,
+        name: "system design.pdf",
+        type: "PDF",
+        size: "2.4MB",
+        uploadedBy: "Harshdeep",
+        date: "23 Apr 2026",
+        category: "Documentation",
+    },
+     {
+    id: 5,
+    name: "landing-page.zip",
+    type: "ZIP",
+    size: "12.8 MB",
+    uploadedBy: "Aman",
+    date: "22 Apr 2026",
+    category: "Source File",
+  },
+  {
+    id: 6,
+    name: "brand-guidelines.md",
+    type: "Markdown",
+    size: "320 KB",
+    uploadedBy: "Rohit",
+    date: "21 Apr 2026",
+    category: "Docs",
+  },
+];
+
+export default MockFiles;

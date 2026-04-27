@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -18,6 +18,8 @@ const loginSchema = z.object({
 
 
 function Login() {
+
+  const navigate = useNavigate();
   const form = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -29,14 +31,16 @@ function Login() {
   const errors = form.formState.errors;
 
   const onSubmit = (data) => {
-    console.log("Valid Form data : ", data)
+    console.log("Valid Form data : ", data);
+    navigate("/dashboard")
+
   };
 
 
   return (
 
     <>
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-black to-slate-950 text-white flex flex-col items-center justify-center px-4 ">
+      <div className="min-h-screen bg-linear-to-br from-slate-900 via-black to-slate-950 text-white flex flex-col items-center justify-center px-4 ">
         <div className="flex items-center gap-4 mb-8">
 
           <div className="h-12 w-[2px] bg-blue-500"></div>
