@@ -6,14 +6,22 @@ import {
   Settings,
   LogOut,
 } from "lucide-react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 function Sidebar() {
+  const navigate = useNavigate()
+
+  const goToDashboard=()=>{
+
+    navigate("/dashboard")
+  }
   return (
     <div className="h-screen w-60 bg-gray-900 text-white flex flex-col justify-between p-4">
       <div>
         <div className="mb-8">
-          <h1 className="text-xl font-semibold text-blue-500">DevCollab</h1>
+          <h1
+          onClick={goToDashboard} className="text-xl font-semibold text-blue-500 cursor-pointer">DevCollab</h1>
+
           <span className="text-sm text-gray-400">v1.0.4</span>
         </div>
 
