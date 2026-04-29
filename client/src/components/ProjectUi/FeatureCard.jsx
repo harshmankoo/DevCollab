@@ -1,6 +1,6 @@
 function FeatureCard({ icon, title, description }) {
   return (
-    <div className="w-full max-w-sm bg-gray-900 border border-white/10 rounded-2xl p-6 text-white relative overflow-hidden hover:bg-gray-700">
+    <div className="w-full max-w-sm bg-black border border-white/10 rounded-2xl p-6 text-white relative overflow-hidden hover:bg-gray-700">
       
       {/* icon box */}
       <div className="w-11 h-11 rounded-xl bg-[#20283a] border border-white/10 flex items-center justify-center mb-6">
