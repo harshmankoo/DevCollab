@@ -8,12 +8,15 @@ import "./index.css";
 import ProjectPage from "./pages/ProjectPage";
 import DashboardLayout from "./Layouts/DashBoardLayout";
 import ProfilePage from "./pages/ProfilePage";
+import LandingPage from "./pages/Landing Page";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<LandingPage/>} />
+
+        
         {/* Public pages */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
