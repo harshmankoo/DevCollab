@@ -60,7 +60,7 @@ function Dashboard() {
       {/* </section> */}
 
 
-      <div className="bg-[#1b1b1b] border border-white/10 h-32 w-full rounded-xl mt-5 p-6">
+      <div className="bg-gray-800 border border-white/10 h-32 w-full rounded-xl mt-5 p-6">
         <span className="text-xs text-gray-400">2 HOURS AGO</span>
         <h2 className="text-xl font-bold mt-2">
           Merged Pull Request #412 into{" "}
@@ -71,7 +71,7 @@ function Dashboard() {
         </p>
       </div>
 
-      <div className="bg-[#1b1b1b] border border-white/10 h-32 w-full rounded-xl mt-5 p-6">
+      <div className="bg-gray-800 border border-white/10 h-32 w-full rounded-xl mt-5 p-6">
         <span className="text-xs text-gray-400">2 HOURS AGO</span>
         <h2 className="text-xl font-bold mt-2">
           Merged Pull Request #412 into{" "}
@@ -82,7 +82,7 @@ function Dashboard() {
         </p>
       </div>
 
-      <div className="bg-[#1b1b1b] border border-white/10 h-32 w-full rounded-xl mt-5 p-6">
+      <div className="bg-gray-800 border border-white/10 h-32 w-full rounded-xl mt-5 p-6">
         <span className="text-xs text-gray-400">2 HOURS AGO</span>
         <h2 className="text-xl font-bold mt-2">
           Merged Pull Request #412 into{" "}

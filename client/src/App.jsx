@@ -9,6 +9,7 @@ import ProjectPage from "./pages/ProjectPage";
 import DashboardLayout from "./Layouts/DashBoardLayout";
 import ProfilePage from "./pages/ProfilePage";
 import LandingPage from "./pages/Landing Page";
+import BackLog from "./pages/BackLogPage";
 
 function App() {
   return (
@@ -29,7 +30,7 @@ function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/snippets" element={<h1>Snippets Page</h1>} />
           <Route path="/direct-messages" element={<h1>Direct Messages Page</h1>} />
-          <Route path="/settings" element={<h1>Settings Page</h1>} />
+          <Route path="/settings" element={<BackLog/>} />
         </Route>
       </Routes>
 

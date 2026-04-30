@@ -5,7 +5,11 @@ import {
   MessageCircle,
   Settings,
   LogOut,
+  LogsIcon,
+  List,
+  ListTodo,
 } from "lucide-react";
+
 import { NavLink, useNavigate } from "react-router-dom";
 
 function Sidebar() {
@@ -62,8 +66,8 @@ function Sidebar() {
             to="/settings"
             className="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-300 hover:bg-white/5"
           >
-            <Settings size={18} />
-            <span>Settings</span>
+            <ListTodo size={18} />
+            <span>Backlog</span>
           </NavLink>
         </div>
       </div>

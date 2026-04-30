@@ -1,8 +1,8 @@
 import FeatureCard from "../components/ProjectUi/FeatureCard";
 import { AirVent, Code, Code2Icon, StarsIcon, User } from "lucide-react";
-import LandingPageImg from "../../public/LandingPage.jpg"
-import Footer from "../components/Footer/Footer";
+import LandingPageImg from "../../src/Images/LandingPage.jpg"
 import MainFooter from "../components/Footer/Footer";
+import { Link } from "react-router-dom";
 
 function LandingPage() {
     return (
@@ -24,14 +24,18 @@ function LandingPage() {
                         </div>
 
                         <div className="flex justify-center items-center gap-5 pr-1">
-                            <button className="h-8 w-22 border border-gray-500 text-white font-semibold flex justify-center items-center rounded-lg hover:bg-gray-500">Sign In</button>
+                            <Link to="/login">
+                                <button className="h-8 w-22 border border-gray-500 text-white font-semibold flex justify-center items-center rounded-lg hover:bg-gray-500">Sign In</button>
+                            </Link>
+                             <Link to="/register">
                             <button className="h-8 w-30 bg-blue-400  text-black font-semibold flex justify-center items-center rounded-lg hover:bg-blue-500 hover:text-white">Get Started</button>
+                            </Link>
                         </div>
                     </nav>
                 </section>
 
                 <section className="h-110 w-250 flex justify-start items-center flex-col text-center mt-30">
-                    <div className="text-xs text-gray-300 bg-white/10 border border-white/10  px-7 py-1 rounded-full mb-6 ">VERSION 2.0 NOW LIVE</div>
+                    <div className="text-xs text-gray-300 bg-white/10 border border-white/10  px-7 py-1 rounded-lg mb-6 ">VERSION V1.0.4 STABLE LIVE</div>
 
                     <div className="text-5xl md:text-7xl font-bold text-amber-50 leading-tight max-w-5xl"><span className="">Accelerating <br />
                         Engineering </span><span className="text-blue-400">Velocity</span>
@@ -45,9 +49,11 @@ function LandingPage() {
                     </p>
 
                     <div className="flex gap-4 mt-8">
-                        <button className="bg-blue-400 text-black px-6 py-3 rounded-xl font-semibold hover:bg-blue-500">
-                            Get Started →
-                        </button>
+                        <Link to="/login">
+                            <button className="bg-blue-400 text-black px-6 py-3 rounded-xl font-semibold hover:bg-blue-500">
+                                Get Started →
+                            </button>
+                        </Link>
 
                         <button className="bg-white/10 text-white px-6 py-3 rounded-xl font-semibold border border-white/10 hover:bg-gray-500">
                             View Documentation
@@ -200,7 +206,7 @@ function LandingPage() {
                 </section>
 
                 <section className="w-full bg-[#0f0f0f] px-4 mt-5">
-                    <div className="w-full max-w-5xl mx-auto rounded-2xl border border-white/20 bg-black px-6 py-20 text-center hover:bg-gray-900">
+                    <div className="w-full max-w-5xl mx-auto rounded-2xl border border-white/20 bg-black px-6 py-20 text-center ">
 
                         <h2 className="text-4xl md:text-5xl font-bold text-white leading-tight">
                             Ready to join the <br />
@@ -225,7 +231,7 @@ function LandingPage() {
                     </div>
 
                 </section>
-                 <MainFooter/>      
+                <MainFooter />
             </div>
 
 
