@@ -20,7 +20,7 @@ function Sidebar() {
     navigate("/dashboard")
   }
   return (
-    <div className="h-screen w-60 bg-gray-900 text-white flex flex-col justify-between p-4">
+    <div className="h-screen w-60 bg-[#0b0f17] text-white flex flex-col justify-between p-4">
       <div>
         <div className="mb-8">
           <h1
@@ -32,7 +32,7 @@ function Sidebar() {
         <div className="flex flex-col gap-2">
           <NavLink
             to="/projects"
-            className="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-300 hover:bg-white/5"
+            className="flex items-center gap-3 px-4 py-2 text-gray-300 rounded-lg hover:bg-white/5"
           >
             <Folder size={18} />
             <span>Projects</span>
@@ -40,7 +40,7 @@ function Sidebar() {
 
           <NavLink
             to="/profile"
-            className="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-300 hover:bg-white/5"
+            className="flex items-center gap-3 px-4 py-2 text-gray-300 rounded-lg hover:bg-white/5"
           >
             <User size={18} />
             <span>Profile</span>
@@ -48,7 +48,7 @@ function Sidebar() {
 
           <NavLink
             to="/snippets"
-            className="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-300 hover:bg-white/5"
+            className="flex items-center gap-3 px-4 py-2 text-gray-300 rounded-lg hover:bg-white/5"
           >
             <Code size={18} />
             <span>Snippets</span>
@@ -56,7 +56,7 @@ function Sidebar() {
 
           <NavLink
             to="/direct-messages"
-            className="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-300 hover:bg-white/5"
+            className="flex items-center gap-3 px-4 py-2 text-gray-300 rounded-lg hover:bg-white/5"
           >
             <MessageCircle size={18} />
             <span>Direct Messages</span>
@@ -64,7 +64,7 @@ function Sidebar() {
 
           <NavLink
             to="/settings"
-            className="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-300 hover:bg-white/5"
+            className="flex items-center gap-3 px-4 py-2 text-gray-300 rounded-lg hover:bg-white/5"
           >
             <ListTodo size={18} />
             <span>Backlog</span>
@@ -73,11 +73,11 @@ function Sidebar() {
       </div>
 
       <div className="space-y-4">
-        <button className="w-full py-3 rounded-lg bg-blue-500 hover:bg-blue-600 cursor-pointer">
+        <button className="w-full py-3 bg-blue-500 rounded-lg cursor-pointer hover:bg-blue-600">
           New Project
         </button>
 
-        <button className="flex items-center gap-3 w-full text-gray-400 border-t border-gray-700 pt-3 hover:text-white">
+        <button className="flex items-center w-full gap-3 pt-3 text-gray-400 border-t border-gray-700 hover:text-white">
           <LogOut size={18} />
           <span>Logout</span>
         </button>

@@ -10,52 +10,52 @@ function LandingPage() {
             <div className="min-h-screen bg-[#0f0f0f] flex flex-col justify-start items-center relative">  {/* background */}
 
 
-                <section className=" fixed top-0  z-50 w-full h-14  bg-transparent flex justify-center backdrop-blur-md border-b border-white/10 ">
+                <section className="fixed top-0 z-50 flex justify-center w-full bg-transparent border-b h-14 backdrop-blur-md border-white/10">
 
-                    <nav className="h-full w-full flex justify-between items-center ">
+                    <nav className="flex items-center justify-between w-full h-full ">
 
                         <div className="flex gap-8">
-                            <div className="text-blue-400 font-semibold text-xl pl-2">DevCollab</div>       {/* logo */}
+                            <div className="pl-2 text-xl font-semibold text-blue-400">DevCollab</div>       {/* logo */}
 
                             <div className="flex justify-center gap-6">
-                                <div className="text-sm text-gray-400 flex justify-center items-center">Features</div>
-                                <div className="text-sm text-gray-400 flex justify-center items-center">Community</div>
+                                <div className="flex items-center justify-center text-sm text-gray-400">Features</div>
+                                <div className="flex items-center justify-center text-sm text-gray-400">Community</div>
                             </div>
                         </div>
 
-                        <div className="flex justify-center items-center gap-5 pr-1">
+                        <div className="flex items-center justify-center gap-5 pr-1">
                             <Link to="/login">
-                                <button className="h-8 w-22 border border-gray-500 text-white font-semibold flex justify-center items-center rounded-lg hover:bg-gray-500">Sign In</button>
+                                <button className="flex items-center justify-center h-8 font-semibold text-white border border-gray-500 rounded-lg w-22 hover:bg-gray-500">Sign In</button>
                             </Link>
                              <Link to="/register">
-                            <button className="h-8 w-30 bg-blue-400  text-black font-semibold flex justify-center items-center rounded-lg hover:bg-blue-500 hover:text-white">Get Started</button>
+                            <button className="flex items-center justify-center h-8 font-semibold text-black bg-blue-400 rounded-lg w-30 hover:bg-blue-500 hover:text-white">Get Started</button>
                             </Link>
                         </div>
                     </nav>
                 </section>
 
-                <section className="h-110 w-250 flex justify-start items-center flex-col text-center mt-30">
-                    <div className="text-xs text-gray-300 bg-white/10 border border-white/10  px-7 py-1 rounded-lg mb-6 ">VERSION V1.0.4 STABLE LIVE</div>
+                <section className="flex flex-col items-center justify-start text-center h-110 w-250 mt-30">
+                    <div className="py-1 mb-6 text-xs text-gray-300 border rounded-lg bg-white/10 border-white/10 px-7 ">VERSION V1.0.4 STABLE LIVE</div>
 
-                    <div className="text-5xl md:text-7xl font-bold text-amber-50 leading-tight max-w-5xl"><span className="">Accelerating <br />
+                    <div className="max-w-5xl text-5xl font-bold leading-tight md:text-7xl text-amber-50"><span className="">Accelerating <br />
                         Engineering </span><span className="text-blue-400">Velocity</span>
                     </div>
 
-                    <p className=" text-gray-400 max-w-2xl mt-6 text-base">The singular, living terminal for modern development teams, Connect,
+                    <p className="max-w-2xl mt-6 text-base text-gray-400 ">The singular, living terminal for modern development teams, Connect,
                         atmospheric precielon and real-time
                         code, and deploy with atmospheric precision and real-time <br />
                         synchronization.
 
                     </p>
 
-                    <div className="flex gap-4 mt-8">
+                    <div className="flex items-center gap-4 mt-8">
                         <Link to="/login">
-                            <button className="bg-blue-400 text-black px-6 py-3 rounded-xl font-semibold hover:bg-blue-500">
+                            <button className="flex items-center justify-center px-6 py-3 font-semibold text-black bg-blue-400 rounded-xl hover:bg-blue-500">
                                 Get Started →
                             </button>
                         </Link>
 
-                        <button className="bg-white/10 text-white px-6 py-3 rounded-xl font-semibold border border-white/10 hover:bg-gray-500">
+                        <button className="px-6 py-3 font-semibold text-white border bg-white/10 rounded-xl border-white/10 hover:bg-gray-500">
                             View Documentation
                         </button>
                     </div>
@@ -65,13 +65,13 @@ function LandingPage() {
 
                 <div className="bg-black h-[360px] w-full max-w-[960px] overflow-hidden rounded-2xl mx-auto ">
                     <img
-                        className="w-full h-full object-cover"
+                        className="object-cover w-full h-full"
                         src={LandingPageImg}
                         alt="Landing Page"
                     />
                 </div>
 
-                <div className="w-full max-w-7xl mx-auto mt-10 mb-20 flex flex-wrap justify-center gap-6 px-4">
+                <div className="flex flex-wrap justify-center w-full gap-6 px-4 mx-auto mt-10 mb-20 max-w-7xl">
                     <FeatureCard
                         icon={<User size={22} className="text-blue-400" />}
                         title="Real-time Collaboration"
@@ -91,10 +91,10 @@ function LandingPage() {
                     />
                 </div>
 
-                <section className="w-full max-w-7xl mx-auto py-24 px-4 bg-black">
+                <section className="w-full px-4 py-24 mx-auto bg-black max-w-7xl">
                     {/* heading */}
-                    <div className="text-center mb-12">
-                        <h2 className="text-6xl md:text-6xl font-bold text-white">
+                    <div className="mb-12 text-center">
+                        <h2 className="text-6xl font-bold text-white md:text-6xl">
                             Engineering Harmony
                         </h2>
                         <p className="text-xs tracking-[0.3em] text-gray-500 mt-5 ">
@@ -109,15 +109,15 @@ function LandingPage() {
                             {/* left sidebar */}
                             <div className="w-64 bg-[#1f1f1f] p-6 border-r border-white/10 hidden md:block">
                                 <div className="flex gap-2 mb-8">
-                                    <span className="w-3 h-3 rounded-full bg-red-500"></span>
-                                    <span className="w-3 h-3 rounded-full bg-yellow-500"></span>
-                                    <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                                    <span className="w-3 h-3 bg-red-500 rounded-full"></span>
+                                    <span className="w-3 h-3 bg-yellow-500 rounded-full"></span>
+                                    <span className="w-3 h-3 bg-green-500 rounded-full"></span>
                                 </div>
 
-                                <div className="space-y-3 mb-12">
-                                    <div className="h-3 w-40 bg-white/10 rounded-full"></div>
-                                    <div className="h-3 w-52 bg-white/10 rounded-full"></div>
-                                    <div className="h-3 w-32 bg-white/10 rounded-full"></div>
+                                <div className="mb-12 space-y-3">
+                                    <div className="w-40 h-3 rounded-full bg-white/10"></div>
+                                    <div className="h-3 rounded-full w-52 bg-white/10"></div>
+                                    <div className="w-32 h-3 rounded-full bg-white/10"></div>
                                 </div>
 
                                 <div className="space-y-4 text-xs text-gray-400">
@@ -128,19 +128,19 @@ function LandingPage() {
                             </div>
 
                             {/* right editor */}
-                            <div className="flex-1 p-6 md:p-8 flex flex-col">
+                            <div className="flex flex-col flex-1 p-6 md:p-8">
 
                                 {/* top row */}
                                 <div className="flex items-center justify-between mb-8">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center">
+                                        <div className="flex items-center justify-center w-10 h-10 bg-white rounded-full">
                                             👨‍💻
                                         </div>
                                         <div>
-                                            <h3 className="text-white font-semibold text-sm">
+                                            <h3 className="text-sm font-semibold text-white">
                                                 Harshdeep Singh
                                             </h3>
-                                            <p className="text-blue-400 text-xs">Editing Live</p>
+                                            <p className="text-xs text-blue-400">Editing Live</p>
                                         </div>
                                     </div>
 
@@ -150,7 +150,7 @@ function LandingPage() {
                                 </div>
 
                                 {/* code block */}
-                                <div className="font-mono text-sm text-gray-400 space-y-5 flex-1">
+                                <div className="flex-1 space-y-5 font-mono text-sm text-gray-400">
                                     <p>
                                         <span className="text-blue-400">import</span>{" "}
                                         <span className="text-purple-300">devcollab</span>
@@ -172,7 +172,7 @@ function LandingPage() {
                                         (velocity):
                                     </p>
 
-                                    <div className="bg-white/5 border-l-2 border-blue-400 py-2 px-5 -mx-5">
+                                    <div className="px-5 py-2 -mx-5 border-l-2 border-blue-400 bg-white/5">
                                         <p>
                                             <span className="text-purple-300">return</span>{" "}
                                             workspace.sync(velocity *{" "}
@@ -186,7 +186,7 @@ function LandingPage() {
                                 </div>
 
                                 {/* bottom row */}
-                                <div className="border-t border-white/10 pt-5 flex items-center justify-between gap-4">
+                                <div className="flex items-center justify-between gap-4 pt-5 border-t border-white/10">
                                     <div className="flex items-center">
                                         <div className="w-8 h-8 rounded-full bg-blue-500 border border-[#0f0f0f]"></div>
                                         <div className="w-8 h-8 rounded-full bg-slate-500 border border-[#0f0f0f] -ml-3"></div>
@@ -196,7 +196,7 @@ function LandingPage() {
                                     </div>
 
                                     <input
-                                        className="w-full max-w-md bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-gray-300 outline-none"
+                                        className="w-full max-w-md px-4 py-3 text-sm text-gray-300 border outline-none bg-black/40 border-white/10 rounded-xl"
                                         placeholder="Type @ for collaborators..."
                                     />
                                 </div>
@@ -206,24 +206,24 @@ function LandingPage() {
                 </section>
 
                 <section className="w-full bg-[#0f0f0f] px-4 mt-5">
-                    <div className="w-full max-w-5xl mx-auto rounded-2xl border border-white/20 bg-black px-6 py-20 text-center ">
+                    <div className="w-full max-w-5xl px-6 py-20 mx-auto text-center bg-black border rounded-2xl border-white/20 ">
 
-                        <h2 className="text-4xl md:text-5xl font-bold text-white leading-tight">
+                        <h2 className="text-4xl font-bold leading-tight text-white md:text-5xl">
                             Ready to join the <br />
                             Engineering Elite?
                         </h2>
 
-                        <p className="text-gray-300 text-sm md:text-base max-w-2xl mx-auto mt-6">
+                        <p className="max-w-2xl mx-auto mt-6 text-sm text-gray-300 md:text-base">
                             Get started with DevCollab today. Secure your workspace in the
                             next generation of developer orchestration.
                         </p>
 
                         <div className="flex flex-wrap justify-center gap-4 mt-10">
-                            <button className="bg-white text-black px-8 py-4 rounded-xl font-semibold hover:bg-gray-200">
+                            <button className="px-8 py-4 font-semibold text-black bg-white rounded-xl hover:bg-gray-200">
                                 Join the Community
                             </button>
 
-                            <button className="bg-blue-500/30 text-blue-200 border border-blue-400/30 px-8 py-4 rounded-xl font-semibold hover:bg-blue-500/40">
+                            <button className="px-8 py-4 font-semibold text-blue-200 border bg-blue-500/30 border-blue-400/30 rounded-xl hover:bg-blue-500/40">
                                 Request Demo Access
                             </button>
                         </div>
