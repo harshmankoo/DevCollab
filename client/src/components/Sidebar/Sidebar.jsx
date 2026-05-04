@@ -63,7 +63,7 @@ function Sidebar() {
           </NavLink>
 
           <NavLink
-            to="/settings"
+            to="/backlog"
             className="flex items-center gap-3 px-4 py-2 text-gray-300 rounded-lg hover:bg-white/5"
           >
             <ListTodo size={18} />

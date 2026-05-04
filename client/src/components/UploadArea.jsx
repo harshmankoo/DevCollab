@@ -2,7 +2,7 @@ import { Upload } from "lucide-react"
 export function UploadArea() {
     return (
         <>
-            <div className="w-full max-w-4xl max-h-40.5 py-10 px-0 bg-black border border-white rounded-4xl flex justify-center items-center">
+            <div className="w-full max-w-6xl max-h-40.5 py-10 px-0 bg-black border border-white rounded-4xl flex justify-center items-center">
 
                 <div className=" flex justify-center items-center flex-col w-full max-w-xl px-30 py-2">
 

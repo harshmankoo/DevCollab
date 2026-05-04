@@ -31,7 +31,7 @@ function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/snippets" element={<h1>Snippets Page</h1>} />
           <Route path="/direct-messages" element={<DirectMessage/>} />
-          <Route path="/settings" element={<BackLog/>} />
+          <Route path="/backlog" element={<BackLog/>} />
         </Route>
       </Routes>
 
