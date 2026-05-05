@@ -11,6 +11,8 @@ import ProfilePage from "./pages/ProfilePage";
 import LandingPage from "./pages/Landing Page";
 import BackLog from "./pages/BackLogPage";
 import DirectMessage from "./pages/DirectMessagePage";
+import ProfileDropDown from "./components/Navbar/ProfileDropDown";
+import { Heading1 } from "lucide-react";
 
 function App() {
   return (
@@ -29,7 +31,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/projects" element={<ProjectPage />} />
           <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/snippets" element={<h1>Snippets Page</h1>} />
+          <Route path="/snippets" element={<h1>snippet</h1>} />
           <Route path="/direct-messages" element={<DirectMessage/>} />
           <Route path="/backlog" element={<BackLog/>} />
         </Route>
