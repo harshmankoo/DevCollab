@@ -1,29 +1,61 @@
+import { FileText, Image, FileArchive, Code2 } from "lucide-react";
+
 export default function FileCard({ file }) {
+
+  // 🧠 decide icon based on file type
+  const getIcon = () => {
+    if (file.type.includes("image")) return <Image className="text-white" />;
+    if (file.type.includes("zip")) return <FileArchive className="text-yellow-400" />;
+    if (file.type.includes("javascript") || file.name.endsWith(".jsx")) return <Code2 className="text-green-400" />;
+    return <FileText className="text-blue-400" />;
+  };
+
   return (
-    <div className="bg-[#151a23] border border-white/10 rounded-2xl p-5 text-white shadow-[0_15px_35px_rgba(0,0,0,0.35)] hover:border-blue-500/40 hover:bg-[#1a202b] transition-all duration-300">
-      
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-100">
-            {file.name}
-          </h2>
-          <p className="text-sm text-gray-400">
-            {file.type}
-          </p>
+    <div className="group bg-[#151a23] border border-white/10 rounded-2xl p-5 text-white 
+    shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1 
+    hover:border-blue-500/40 hover:bg-[#1a202b] 
+    transition-all duration-300">
+
+      {/* TOP SECTION */}
+      <div className="flex items-center gap-4 mb-4">
+        
+        {/* ICON */}
+        <div className="h-12 w-12 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 group-hover:scale-110 transition">
+          {getIcon()}
         </div>
 
-        <span className="text-xs px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
-          {file.category}
-        </span>
+        {/* FILE INFO */}
+        <div className="flex flex-col overflow-hidden">
+          <h2 className="text-md font-semibold text-gray-100 truncate">
+            {file.name}
+          </h2>
+          <span className="text-xs text-gray-400">
+            {file.type || "Unknown file"}
+          </span>
+        </div>
       </div>
 
-      <div className="space-y-2 text-sm text-gray-400">
-        <p>Size: <span className="text-gray-200">{file.size}</span></p>
-        <p>Uploaded by: <span className="text-gray-200">{file.uploadedBy}</span></p>
-        <p>Date: <span className="text-gray-200">{file.date}</span></p>
+      {/* META INFO */}
+      <div className="grid grid-cols-2 gap-y-2 text-xs text-gray-400">
+        <p>
+          Size: <span className="text-gray-200">{file.size}</span>
+        </p>
+        <p>
+          By: <span className="text-gray-200">{file.uploadedBy || "You"}</span>
+        </p>
+        <p>
+          Date: <span className="text-gray-200">{file.date || "Today"}</span>
+        </p>
+        <p>
+          Type: <span className="text-gray-200">{file.category || "File"}</span>
+        </p>
       </div>
 
-      <button className="mt-5 w-full py-2 rounded-xl border border-white/10 text-sm font-medium text-gray-200 hover:bg-blue-600 hover:border-blue-600 hover:text-white transition">
+      {/* BUTTON */}
+      <button className="mt-5 w-full py-2 rounded-xl bg-white/5 border border-white/10 
+      text-sm font-medium text-gray-200 
+      hover:bg-blue-600 hover:border-blue-600 hover:text-white 
+      transition">
         View File
       </button>
     </div>
