@@ -1,24 +1,38 @@
 import { FileText, Image, FileArchive, Code2 } from "lucide-react";
 
-export default function FileCard({ file }) {
+export default function FileCard({ file, onClick }) {
 
-  // 🧠 decide icon based on file type
   const getIcon = () => {
-    if (file.type.includes("image")) return <Image className="text-white" />;
-    if (file.type.includes("zip")) return <FileArchive className="text-yellow-400" />;
-    if (file.type.includes("javascript") || file.name.endsWith(".jsx")) return <Code2 className="text-green-400" />;
+    if (file.type?.includes("image")) {
+      return <Image className="text-pink-400" />;
+    }
+
+    if (file.type?.includes("zip")) {
+      return <FileArchive className="text-yellow-400" />;
+    }
+
+    if (
+      file.type?.includes("javascript") ||
+      file.name?.endsWith(".jsx") ||
+      file.name?.endsWith(".js")
+    ) {
+      return <Code2 className="text-green-400" />;
+    }
+
     return <FileText className="text-blue-400" />;
   };
 
   return (
-    <div className="group bg-[#151a23] border border-white/10 rounded-2xl p-5 text-white 
-    shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1 
-    hover:border-blue-500/40 hover:bg-[#1a202b] 
-    transition-all duration-300">
-
+    <div
+      onClick={onClick}
+      className="group cursor-pointer bg-[#151a23] border border-white/10 rounded-2xl p-5 text-white
+      shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1
+      hover:border-blue-500/40 hover:bg-[#1a202b]
+      transition-all duration-300"
+    >
       {/* TOP SECTION */}
       <div className="flex items-center gap-4 mb-4">
-        
+
         {/* ICON */}
         <div className="h-12 w-12 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 group-hover:scale-110 transition">
           {getIcon()}
@@ -29,7 +43,8 @@ export default function FileCard({ file }) {
           <h2 className="text-md font-semibold text-gray-100 truncate">
             {file.name}
           </h2>
-          <span className="text-xs text-gray-400">
+
+          <span className="text-xs text-gray-400 truncate">
             {file.type || "Unknown file"}
           </span>
         </div>
@@ -38,24 +53,33 @@ export default function FileCard({ file }) {
       {/* META INFO */}
       <div className="grid grid-cols-2 gap-y-2 text-xs text-gray-400">
         <p>
-          Size: <span className="text-gray-200">{file.size}</span>
+          Size:{" "}
+          <span className="text-gray-200">
+            {(file.size / 1024).toFixed(1)} KB
+          </span>
         </p>
+
         <p>
-          By: <span className="text-gray-200">{file.uploadedBy || "You"}</span>
+          By: <span className="text-gray-200">You</span>
         </p>
+
         <p>
-          Date: <span className="text-gray-200">{file.date || "Today"}</span>
+          Date: <span className="text-gray-200">Today</span>
         </p>
+
         <p>
-          Type: <span className="text-gray-200">{file.category || "File"}</span>
+          Type: <span className="text-gray-200">File</span>
         </p>
       </div>
 
       {/* BUTTON */}
-      <button className="mt-5 w-full py-2 rounded-xl bg-white/5 border border-white/10 
-      text-sm font-medium text-gray-200 
-      hover:bg-blue-600 hover:border-blue-600 hover:text-white 
-      transition">
+      <button
+        onClick={onClick}
+        className="mt-5 w-full py-2 rounded-xl bg-white/5 border border-white/10
+        text-sm font-medium text-gray-200
+        hover:bg-blue-600 hover:border-blue-600 hover:text-white
+        transition"
+      >
         View File
       </button>
     </div>
