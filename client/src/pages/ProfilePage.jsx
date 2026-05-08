@@ -20,85 +20,98 @@ function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#111111] text-white p-8 flex flex-col gap-8">
-
-      <div className="flex gap-8">
-
-        <div className="bg-[#1b1b1b] border border-white/10 w-180 min-h-90 rounded-3xl flex justify-center items-center flex-col gap-4 p-6">
-
-          <div className="bg-gray-700 w-25 h-25 rounded-full"></div>
+    <div className="min-h-screen bg-[#0f0f0f] text-white p-8 flex flex-col gap-10">
+      <div className="flex gap-10 items-start">
+        {/* Profile Card */}
+        <div className="w-[800px] min-h-[430px] bg-[#1b1b1b] border border-white/10 rounded-3xl p-8 flex flex-col items-center justify-center gap-5 shadow-2xl">
+          <div className="w-28 h-28 rounded-full bg-gradient-to-br from-blue-400 to-slate-700 border-4 border-white/10 shadow-lg"></div>
 
           {isEditing ? (
-            <div className="w-lg flex flex-col gap-3">
-
-            Name :<input
+            <div className="w-full max-w-xl flex flex-col gap-4">
+              <input
                 name="name"
                 value={profileData.name}
                 onChange={handleChange}
-                className="bg-[#111111] border border-white/10 rounded-xl p-3"
+                placeholder="Name"
+                className="bg-[#101010] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-blue-400"
               />
 
-             Role : <input
+              <input
                 name="role"
                 value={profileData.role}
                 onChange={handleChange}
-                className="bg-[#111111] border border-white/10 rounded-xl p-3"
+                placeholder="Role"
+                className="bg-[#101010] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-blue-400"
               />
 
-             Bio : <textarea
+              <textarea
                 name="bio"
                 value={profileData.bio}
                 onChange={handleChange}
-                className="bg-[#111111] border border-white/10 rounded-xl p-3 h-24"
+                placeholder="Bio"
+                className="bg-[#101010] border border-white/10 rounded-xl px-4 py-3 h-24 outline-none resize-none focus:border-blue-400"
               />
 
-            Skills  :   <input
+              <input
                 name="skills"
                 value={profileData.skills}
                 onChange={handleChange}
-                className="bg-[#111111] border border-white/10 rounded-xl p-3"
+                placeholder="Skills: React, Node.js"
+                className="bg-[#101010] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-blue-400"
               />
 
-              <button
-                onClick={() => setIsEditing(false)}
-                className="bg-blue-400 h-10 rounded-xl text-black"
-              >
-                Save Profile
-              </button>
+              <div className="flex gap-3 justify-center">
+                <button
+                  onClick={() => setIsEditing(false)}
+                  className="bg-blue-400 hover:bg-blue-300 transition h-11 px-8 rounded-xl text-black font-medium"
+                >
+                  Save Profile
+                </button>
+
+                <button
+                  onClick={() => setIsEditing(false)}
+                  className="border border-white/10 h-11 px-8 rounded-xl text-gray-400 hover:text-white transition"
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           ) : (
             <>
               <div className="text-center">
-                <h2 className="text-4xl font-bold">{profileData.name}</h2>
-                <h2 className="text-sm tracking-widest text-gray-400">
-                  {profileData.role.toUpperCase()}
+                <h2 className="text-4xl font-bold tracking-wide">
+                  {profileData.name}
                 </h2>
+
+                <h3 className="text-sm tracking-[4px] text-gray-400 mt-2">
+                  {profileData.role.toUpperCase()}
+                </h3>
               </div>
 
-              <p className="w-170 text-center text-gray-300">
+              <p className="max-w-2xl text-center text-gray-300 leading-7">
                 {profileData.bio}
               </p>
 
-              <div className="flex gap-3">
+              <div className="flex gap-3 flex-wrap justify-center">
                 {profileData.skills.split(",").map((skill, index) => (
                   <span
                     key={index}
-                    className="bg-white/10 px-4 py-2 rounded-full text-sm"
+                    className="bg-white/10 border border-white/10 px-5 py-2 rounded-full text-sm"
                   >
                     {skill.trim()}
                   </span>
                 ))}
               </div>
 
-              <div className="flex items-center justify-center gap-3">
+              <div className="flex items-center justify-center gap-4 mt-2">
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="bg-blue-300 h-9 w-30 rounded-xl text-black"
+                  className="bg-blue-400 hover:bg-blue-300 transition h-11 px-8 rounded-xl text-black font-medium shadow-lg shadow-blue-400/20"
                 >
                   Edit Profile
                 </button>
 
-                <button className="h-9 w-40 rounded-xl text-gray-500 border border-white/10">
+                <button className="h-11 px-8 rounded-xl text-gray-400 border border-white/10 hover:text-white hover:border-white/20 transition">
                   View Public Profile
                 </button>
               </div>
@@ -106,68 +119,47 @@ function ProfilePage() {
           )}
         </div>
 
-        <div className="w-65 flex flex-col gap-4">
-          <div className="bg-[#1b1b1b] border border-white/10 h-25 w-55 rounded-xl p-4">
-            <span className="text-xs tracking-widest text-gray-400">
+        {/* Stats Cards */}
+        <div className="w-[260px] flex flex-col gap-5">
+          <div className="bg-[#1b1b1b] border border-white/10 rounded-2xl p-6 h-32">
+            <span className="text-xs tracking-[3px] text-gray-400">
               TOTAL CONTRIBUTION
             </span>
-            <h2 className="text-2xl font-bold mt-3">12,482</h2>
+            <h2 className="text-3xl font-bold mt-5">12,482</h2>
           </div>
 
-          <div className="bg-[#1b1b1b] border border-white/10 h-25 w-55 rounded-xl p-4">
-            <span className="text-xs tracking-widest text-gray-400">
+          <div className="bg-[#1b1b1b] border border-white/10 rounded-2xl p-6 h-32">
+            <span className="text-xs tracking-[3px] text-gray-400">
               ACTIVE PROJECTS
             </span>
-            <h2 className="text-2xl font-bold mt-3">14</h2>
+            <h2 className="text-3xl font-bold mt-5">14</h2>
           </div>
 
-          <div className="bg-[#1b1b1b] border border-white/10 h-25 w-55 rounded-xl p-4">
-            <span className="text-xs tracking-widest text-gray-400">
+          <div className="bg-[#1b1b1b] border border-white/10 rounded-2xl p-6 h-32">
+            <span className="text-xs tracking-[3px] text-gray-400">
               CERTIFICATIONS
             </span>
-            <h2 className="text-2xl font-bold mt-3">6</h2>
+            <h2 className="text-3xl font-bold mt-5">6</h2>
           </div>
         </div>
-
       </div>
 
+      {/* Recent Activity */}
       <div>
-        <h1 className="text-2xl font-bold">RECENT ACTIVITY</h1>
+        <h1 className="text-2xl font-bold mb-5">RECENT ACTIVITY</h1>
 
-        <div className="bg-[#1b1b1b] border border-white/10 h-32 w-full rounded-xl mt-5 p-6">
-          <span className="text-xs text-gray-400">2 HOURS AGO</span>
-          <h2 className="text-xl font-bold mt-2">
-            Merged Pull Request #412 into{" "}
-            <span className="text-blue-400">main</span>
-          </h2>
-          <p className="text-gray-400 mt-2">
-            Refactored authentication middleware and optimized session handling.
-          </p>
-        </div>
+        <div className="bg-[#1b1b1b] border border-white/10 rounded-2xl p-6 w-[1050px]">
+          <span className="text-xs text-gray-500">2 HOURS AGO</span>
 
-        <div className="bg-[#1b1b1b] border border-white/10 h-32 w-full rounded-xl mt-5 p-6">
-          <span className="text-xs text-gray-400">2 HOURS AGO</span>
           <h2 className="text-xl font-bold mt-2">
-            Merged Pull Request #412 into{" "}
-            <span className="text-blue-400">main</span>
+            Updated profile information
           </h2>
-          <p className="text-gray-400 mt-2">
-            Refactored authentication middleware and optimized session handling.
-          </p>
-        </div>
 
-        <div className="bg-[#1b1b1b] border border-white/10 h-32 w-full rounded-xl mt-5 p-6">
-          <span className="text-xs text-gray-400">2 HOURS AGO</span>
-          <h2 className="text-xl font-bold mt-2">
-            Merged Pull Request #412 into{" "}
-            <span className="text-blue-400">main</span>
-          </h2>
           <p className="text-gray-400 mt-2">
-            Refactored authentication middleware and optimized session handling.
+            User changed profile details, skills, role, and bio successfully.
           </p>
         </div>
       </div>
-
     </div>
   );
 }
