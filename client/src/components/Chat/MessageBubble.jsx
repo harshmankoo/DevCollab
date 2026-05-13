@@ -3,6 +3,8 @@ export default function MessageBubble({
   message,
   time,
   code,
+  fileName,
+  fileType,
   isOwnMessage,
 }) {
   const isSent = isOwnMessage;
@@ -29,7 +31,18 @@ export default function MessageBubble({
               : "bg-[#363636] text-gray-100 rounded-bl-md"
           }`}
         >
-          <p>{message}</p>
+          {message && <p>{message}</p>}
+
+          {fileName && (
+            <div className="mt-3 rounded-xl bg-black/30 px-4 py-3 text-xs">
+              <p className="font-medium">📎 {fileName}</p>
+              {fileType && (
+                <p className="mt-1 opacity-70">
+                  {fileType}
+                </p>
+              )}
+            </div>
+          )}
 
           {code && (
             <pre className="mt-4 bg-[#080808] text-blue-300 rounded-lg p-4 text-xs overflow-x-auto">
@@ -39,11 +52,9 @@ export default function MessageBubble({
         </div>
 
         {time && (
-          <span className="text-[11px] text-gray-500 mt-2">
-            {time}
-          </span>
+          <span className="text-[11px] text-gray-500 mt-2">{time}</span>
         )}
       </div>
     </div>
   );
-}
+}   

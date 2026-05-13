@@ -14,8 +14,10 @@ export default function MessageList({ messages = [], currentUser }) {
         {messages.map((msg) => (
           <MessageBubble
             key={msg.id}
-      message={msg.message}
+            message={msg.message}
             time={msg.time}
+            fileName={msg.fileName}
+            fileType={msg.fileType}
             isOwnMessage={msg.senderId === currentUser.id}
           />
         ))}

@@ -1,12 +1,36 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import UserList from "../components/chat/UserList";
 import ChatHeader from "../components/chat/ChatHeader";
 import MessageList from "../components/chat/MessageList";
 import MessageInput from "../components/chat/MessageInput";
+import { socket } from "../socket/socket";
 
 export default function DirectMessages() {
-  const users = [
+  const currentUser = {
+    id: 99,
+    name: "Harshdeep",
+  };
+
+  useEffect(() => {
+    socket.connect();
+
+    socket.on("connect", () => {
+      console.log("Connected:", socket.id);
+    });
+
+    socket.on("receive_message", (data) => {
+      console.log("Live message:", data);
+    });
+
+    return () => {
+      socket.off("connect");
+      socket.off("receive_message");
+      socket.disconnect();
+    };
+  }, []);
+
+  const [users, setUsers] = useState([
     {
       id: 1,
       name: "Alex Rivera",
@@ -15,7 +39,6 @@ export default function DirectMessages() {
       active: true,
       img: "https://i.pravatar.cc/100?img=12",
     },
-
     {
       id: 2,
       name: "Sarah Chen",
@@ -24,7 +47,6 @@ export default function DirectMessages() {
       active: false,
       img: "https://i.pravatar.cc/100?img=32",
     },
-
     {
       id: 3,
       name: "Marcus Wright",
@@ -34,7 +56,6 @@ export default function DirectMessages() {
       unread: true,
       img: "https://i.pravatar.cc/100?img=56",
     },
-
     {
       id: 4,
       name: "Elena Popova",
@@ -43,7 +64,7 @@ export default function DirectMessages() {
       active: false,
       img: "https://i.pravatar.cc/100?img=47",
     },
-  ];
+  ]);
 
   const [selectedUser, setSelectedUser] = useState(users[0]);
   const [input, setInput] = useState("");
@@ -65,7 +86,6 @@ export default function DirectMessages() {
         time: "10:16 AM",
       },
     ],
-
     2: [
       {
         id: 1,
@@ -75,7 +95,6 @@ export default function DirectMessages() {
         time: "11:00 AM",
       },
     ],
-
     3: [
       {
         id: 1,
@@ -85,7 +104,6 @@ export default function DirectMessages() {
         time: "01:00 PM",
       },
     ],
-
     4: [
       {
         id: 1,
@@ -99,37 +117,40 @@ export default function DirectMessages() {
 
   const currentMessages = messagesByUser[selectedUser.id] || [];
 
-const handleSendMessage = () => {
-  if (input.trim() === "") return;
+  const handleSendMessage = (file) => {
+    if (input.trim() === "" && !file) return;
 
-  const newMessage = {
-    id: Date.now(),
-    senderId: currentUser.id,
-    receiverId: selectedUser.id,
-    message: input,
-    time: "Now",
+    const newMessage = {
+      id: Date.now(),
+      senderId: currentUser.id,
+      receiverId: selectedUser.id,
+      message: input,
+      fileName: file?.name || "",
+      fileType: file?.type || "",
+      time: "Now",
+    };
+
+    socket.emit("send_message", newMessage);
+
+    setMessagesByUser({
+      ...messagesByUser,
+      [selectedUser.id]: [...currentMessages, newMessage],
+    });
+
+    setUsers(
+      users.map((user) =>
+        user.id === selectedUser.id
+          ? {
+              ...user,
+              message: input || file?.name || "Attachment",
+              time: "Now",
+            }
+          : user
+      )
+    );
+
+    setInput("");
   };
-
-  setMessagesByUser({
-    ...messagesByUser,
-    [selectedUser.id]: [...currentMessages, newMessage],
-  });
-
-  setInput("");
-};
-  const currentUser = {
-    id: 99,
-    name: "Harshdeep",
-  };
-
-
-  const newMessage = {
-  id: Date.now(),
-  senderId: currentUser.id,
-  receiverId: selectedUser.id,
-  text: input,
-  time: "Now",
-};
 
   return (
     <div className="min-h-screen bg-[#111111] text-white p-2 m-0 pt-0 flex items-center justify-center">
@@ -144,7 +165,10 @@ const handleSendMessage = () => {
           <ChatHeader selectedUser={selectedUser} />
 
           <div className="flex-1 overflow-y-auto">
-            <MessageList messages={currentMessages} currentUser={currentUser} />
+            <MessageList
+              messages={currentMessages}
+              currentUser={currentUser}
+            />
           </div>
 
           <MessageInput
