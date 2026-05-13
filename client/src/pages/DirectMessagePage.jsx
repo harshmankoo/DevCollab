@@ -1,133 +1,183 @@
-import { Send, Plus, Smile, Image } from "lucide-react";
+import { useState, useEffect } from "react";
 
-function MessageArea() {
+import UserList from "../components/chat/UserList";
+import ChatHeader from "../components/chat/ChatHeader";
+import MessageList from "../components/chat/MessageList";
+import MessageInput from "../components/chat/MessageInput";
+import { socket } from "../socket/socket";
+
+export default function DirectMessages() {
+  const currentUser = {
+    id: 99,
+    name: "Harshdeep",
+  };
+
+  useEffect(() => {
+    socket.connect();
+
+    socket.on("connect", () => {
+      console.log("Connected:", socket.id);
+    });
+
+    socket.on("receive_message", (data) => {
+      console.log("Live message:", data);
+    });
+
+    return () => {
+      socket.off("connect");
+      socket.off("receive_message");
+      socket.disconnect();
+    };
+  }, []);
+
+  const [users, setUsers] = useState([
+    {
+      id: 1,
+      name: "Alex Rivera",
+      message: "The deploy pipeline is fixed now.",
+      time: "2m ago",
+      active: true,
+      img: "https://i.pravatar.cc/100?img=12",
+    },
+    {
+      id: 2,
+      name: "Sarah Chen",
+      message: "I've pushed the new React compone...",
+      time: "1h ago",
+      active: false,
+      img: "https://i.pravatar.cc/100?img=32",
+    },
+    {
+      id: 3,
+      name: "Marcus Wright",
+      message: "Check out this snippet I wrote.",
+      time: "3h ago",
+      active: true,
+      unread: true,
+      img: "https://i.pravatar.cc/100?img=56",
+    },
+    {
+      id: 4,
+      name: "Elena Popova",
+      message: "Meeting starts in 15 minutes.",
+      time: "5h ago",
+      active: false,
+      img: "https://i.pravatar.cc/100?img=47",
+    },
+  ]);
+
+  const [selectedUser, setSelectedUser] = useState(users[0]);
+  const [input, setInput] = useState("");
+
+  const [messagesByUser, setMessagesByUser] = useState({
+    1: [
+      {
+        id: 1,
+        senderId: 1,
+        receiverId: 99,
+        message: "Hey Alex here 👋",
+        time: "10:15 AM",
+      },
+      {
+        id: 2,
+        senderId: 99,
+        receiverId: 1,
+        message: "Hey bro!",
+        time: "10:16 AM",
+      },
+    ],
+    2: [
+      {
+        id: 1,
+        senderId: 2,
+        receiverId: 99,
+        message: "Sarah pushed new components.",
+        time: "11:00 AM",
+      },
+    ],
+    3: [
+      {
+        id: 1,
+        senderId: 3,
+        receiverId: 99,
+        message: "Check this snippet.",
+        time: "01:00 PM",
+      },
+    ],
+    4: [
+      {
+        id: 1,
+        senderId: 4,
+        receiverId: 99,
+        message: "Meeting in 15 mins.",
+        time: "03:00 PM",
+      },
+    ],
+  });
+
+  const currentMessages = messagesByUser[selectedUser.id] || [];
+
+  const handleSendMessage = (file) => {
+    if (input.trim() === "" && !file) return;
+
+    const newMessage = {
+      id: Date.now(),
+      senderId: currentUser.id,
+      receiverId: selectedUser.id,
+      message: input,
+      fileName: file?.name || "",
+      fileType: file?.type || "",
+      time: "Now",
+    };
+
+    socket.emit("send_message", newMessage);
+
+    setMessagesByUser({
+      ...messagesByUser,
+      [selectedUser.id]: [...currentMessages, newMessage],
+    });
+
+    setUsers(
+      users.map((user) =>
+        user.id === selectedUser.id
+          ? {
+              ...user,
+              message: input || file?.name || "Attachment",
+              time: "Now",
+            }
+          : user
+      )
+    );
+
+    setInput("");
+  };
+
   return (
-    <div className="min-h-screen bg-[#0f0f10] text-white flex flex-col px-8 py-6">
+    <div className="min-h-screen bg-[#111111] text-white p-2 m-0 pt-0 flex items-center justify-center">
+      <div className="w-full max-w-6xl h-[80vh] bg-[#1f1f1f] rounded-3xl overflow-hidden shadow-2xl flex border border-white/5">
+        <UserList
+          users={users}
+          selectedUser={selectedUser}
+          setSelectedUser={setSelectedUser}
+        />
 
+        <div className="flex-1 flex flex-col bg-[#1e1e1e] overflow-hidden">
+          <ChatHeader selectedUser={selectedUser} />
 
-      {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto py-10 space-y-10">
-
-        {/* Date Line */}
-        <div className="flex items-center gap-4 text-gray-500 text-xs tracking-widest">
-          <div className="h-px bg-white/10 flex-1"></div>
-          TODAY
-          <div className="h-px bg-white/10 flex-1"></div>
-        </div>
-
-        {/* Left Message */}
-        <div className="flex gap-4 items-start max-w-4xl">
-          <img
-            src="https://i.pravatar.cc/100?img=32"
-            className="w-10 h-10 rounded-full"
-          />
-
-          <div>
-            <div className="flex gap-2 text-sm mb-2">
-              <span className="font-semibold text-blue-300">alice.dev</span>
-              <span className="text-gray-500">10:24 AM</span>
-            </div>
-
-            <div className="bg-[#2b2b2b] border border-white/10 rounded-2xl rounded-tl-none px-6 py-4 text-gray-100 leading-relaxed">
-              Hey team! I just pushed the final components for the new Kinetic
-              Monolith design system. Can someone check the Tailwind config?
-            </div>
-          </div>
-        </div>
-
-        {/* Right Message */}
-        <div className="flex gap-4 items-start justify-end">
-          <div className="max-w-3xl">
-            <div className="flex justify-end gap-2 text-sm mb-2">
-              <span className="text-gray-500">10:26 AM</span>
-              <span className="font-semibold">You</span>
-            </div>
-
-            <div className="bg-blue-500 text-[#06142e] rounded-2xl rounded-tr-none px-6 py-4 leading-relaxed shadow-lg">
-              On it now, Alice. I'll verify the HSL values match the Figma spec.
-              The transition looks much smoother now.
-            </div>
+          <div className="flex-1 overflow-y-auto">
+            <MessageList
+              messages={currentMessages}
+              currentUser={currentUser}
+            />
           </div>
 
-          <img
-            src="https://i.pravatar.cc/100?img=12"
-            className="w-10 h-10 rounded-full"
+          <MessageInput
+            input={input}
+            setInput={setInput}
+            onSend={handleSendMessage}
           />
         </div>
-
-        {/* Left Message With File */}
-        <div className="flex gap-4 items-start max-w-4xl">
-          <img
-            src="https://i.pravatar.cc/100?img=14"
-            className="w-10 h-10 rounded-full"
-          />
-
-          <div>
-            <div className="flex gap-2 text-sm mb-2">
-              <span className="font-semibold text-orange-300">bob_stack</span>
-              <span className="text-gray-500">10:28 AM</span>
-            </div>
-
-            <div className="bg-[#2b2b2b] border border-white/10 rounded-2xl rounded-tl-none px-6 py-4">
-              The glassmorphism cards in the Repositories tab look incredible.
-              Great work!
-            </div>
-
-            <div className="mt-4 bg-[#090909] border border-white/5 rounded-xl p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
-                <Image size={20} />
-              </div>
-
-              <div>
-                <p className="font-semibold text-sm">monolith-preview-v2.png</p>
-                <p className="text-xs text-gray-500">1.2 MB • DESIGN ASSET</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Message */}
-        <div className="flex gap-4 items-start justify-end">
-          <div className="max-w-3xl">
-            <div className="flex justify-end gap-2 text-sm mb-2">
-              <span className="text-gray-500">10:31 AM</span>
-              <span className="font-semibold">You</span>
-            </div>
-
-            <div className="bg-blue-500 text-[#06142e] rounded-2xl rounded-tr-none px-6 py-4 leading-relaxed shadow-lg">
-              Agreed. I'm going to start implementing the Activity Stream now 🚀
-            </div>
-          </div>
-
-          <img
-            src="https://i.pravatar.cc/100?img=11"
-            className="w-10 h-10 rounded-full"
-          />
-        </div>
-      </div>
-
-      {/* Message Input Box */}
-      <div className="h-20 flex items-center gap-4">
-        <div className="flex-1 h-14 bg-[#0b0b0c] border border-white/10 rounded-full flex items-center px-5 gap-4">
-          <button className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20">
-            <Plus size={18} />
-          </button>
-
-          <input
-            type="text"
-            placeholder="Message Project Chat..."
-            className="flex-1 bg-transparent outline-none text-gray-300 placeholder:text-gray-600"
-          />
-
-          <Smile size={22} className="text-gray-500 cursor-pointer" />
-        </div>
-
-        <button className="w-14 h-14 rounded-full bg-blue-500 flex items-center justify-center hover:bg-blue-400 transition">
-          <Send size={24} className="text-[#06142e]" />
-        </button>
       </div>
     </div>
   );
 }
-
-export default MessageArea;
