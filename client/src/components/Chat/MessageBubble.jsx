@@ -1,5 +1,11 @@
-export default function MessageBubble({ type, avatar, message, time, code }) {
-  const isSent = type === "sent";
+export default function MessageBubble({
+  avatar,
+  message,
+  time,
+  code,
+  isOwnMessage,
+}) {
+  const isSent = isOwnMessage;
 
   return (
     <div className={`flex gap-4 ${isSent ? "justify-end" : "justify-start"}`}>
@@ -11,7 +17,11 @@ export default function MessageBubble({ type, avatar, message, time, code }) {
         />
       )}
 
-      <div className={`max-w-[70%] ${isSent ? "items-end" : "items-start"} flex flex-col`}>
+      <div
+        className={`max-w-[70%] ${
+          isSent ? "items-end" : "items-start"
+        } flex flex-col`}
+      >
         <div
           className={`rounded-2xl px-5 py-4 text-sm leading-relaxed ${
             isSent
@@ -28,7 +38,11 @@ export default function MessageBubble({ type, avatar, message, time, code }) {
           )}
         </div>
 
-        {time && <span className="text-[11px] text-gray-500 mt-2">{time}</span>}
+        {time && (
+          <span className="text-[11px] text-gray-500 mt-2">
+            {time}
+          </span>
+        )}
       </div>
     </div>
   );
