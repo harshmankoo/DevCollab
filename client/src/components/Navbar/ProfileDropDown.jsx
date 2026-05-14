@@ -10,7 +10,7 @@ import {
 
 export default function ProfileDropDown() {
   return (
-    <div className="absolute  w-72 rounded-2xl p-[1px]  bg-gray-500 shadow-2xl">
+    <div className="relative z-[9999] w-72 rounded-2xl p-[1px] bg-gray-500 shadow-2xl">
       {/* Inner Card */}
       <div className="rounded-2xl bg-[#0b0f17]/95 backdrop-blur-xl border border-white/10 text-white overflow-hidden">
         {/* User Info */}

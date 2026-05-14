@@ -12,13 +12,13 @@ export default function DashboardLayout() {
                     <Sidebar />
                 </div>
 
-                <div className="fixed top-0 left-60 right-0 h-16 z-10">
-                    <div >
+                <div className="fixed top-0 left-60 right-0 bottom-0 z-10 overflow-visible">
+                    <div className="relative z-[9999] overflow-visible">
                         <Navbar />
                     </div>
 
 
-                    <main className=" h-screen overflow-y-auto bg-[#0b0f17">
+                    <main className="relative z-0 mt-16 h-[calc(100vh-4rem)] overflow-y-auto bg-[#0b0f17]">
                         <Outlet />
                     </main>
                 </div>
