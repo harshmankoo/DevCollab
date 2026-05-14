@@ -3,6 +3,9 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
 
+import { createServer } from "http";
+import { Server } from "socket.io";
+
 dotenv.config();
 
 const app = express();
@@ -25,7 +28,9 @@ app.post("/api/ai/solve", async (req, res) => {
     const { prompt } = req.body;
 
     if (!prompt) {
-      return res.status(400).json({ answer: "Prompt is missing" });
+      return res.status(400).json({
+        answer: "Prompt is missing",
+      });
     }
 
     const response = await ai.models.generateContent({
@@ -33,7 +38,10 @@ app.post("/api/ai/solve", async (req, res) => {
       contents: prompt,
     });
 
-    res.json({ answer: response.text });
+    res.json({
+      answer: response.text,
+    });
+
   } catch (error) {
     console.log("AI ERROR:", error.message);
 
@@ -43,8 +51,33 @@ app.post("/api/ai/solve", async (req, res) => {
   }
 });
 
+const httpServer = createServer(app);
+
+const io = new Server(httpServer, {
+  cors: {
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST"],
+  },
+});
+
+ io.on("connection", (socket) => {
+  console.log("User connected:", socket.id);
+
+  socket.on("send_message", (data) => {
+    console.log("Message received:", data);
+
+    io.emit("receive_message", data);
+  });
+
+  socket.on("disconnect", () => {
+    console.log("User disconnected:", socket.id);
+  });
+});
+
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
+httpServer.listen(PORT, () => {
+  console.log(
+    `🚀 Server running on http://localhost:${PORT}`
+  );
 });
