@@ -14,11 +14,66 @@ export default function DirectMessages() {
     id: userId,
     name: userId === 99 ? "Harshdeep" : "Alex Rivera",
   };
+
+  const [users, setUsers] = useState([
+    {
+      id: 1,
+      name: "Alex Rivera",
+      message: "Start chat with Alex",
+      time: "Now",
+      active: false,
+      img: "https://i.pravatar.cc/100?img=12",
+    },
+    {
+      id: 2,
+      name: "Sarah Chen",
+      message: "Start chat with Sarah",
+      time: "Now",
+      active: false,
+      img: "https://i.pravatar.cc/100?img=32",
+    },
+    {
+      id: 3,
+      name: "Marcus Wright",
+      message: "Start chat with Marcus",
+      time: "Now",
+      active: false,
+      unread: true,
+      img: "https://i.pravatar.cc/100?img=56",
+    },
+    {
+      id: 4,
+      name: "Elena Popova",
+      message: "Start chat with Elena",
+      time: "Now",
+      active: false,
+      img: "https://i.pravatar.cc/100?img=47",
+    },
+    {
+      id: 99,
+      name: "Harshdeep",
+      message: "Start chat with Harshdeep",
+      time: "Now",
+      active: false,
+      img: "https://i.pravatar.cc/100?img=5",
+    },
+  ]);
+
+  const [selectedUser, setSelectedUser] = useState(users[0]);
+  const [input, setInput] = useState("");
+  const [onlineUserIds, setOnlineUserIds] = useState([]);
+  const [messagesByUser, setMessagesByUser] = useState({});
+
   useEffect(() => {
-    socket.connect();
+    if (!socket.connected) {
+      socket.connect();
+    }
 
     socket.on("connect", () => {
       console.log("Connected:", socket.id);
+      console.log("Current user:", currentUser.id);
+
+      socket.emit("add_user", currentUser.id);
     });
 
     socket.on("receive_message", (data) => {
@@ -33,105 +88,39 @@ export default function DirectMessages() {
       }));
     });
 
+    socket.on("get_online_users", (users) => {
+      console.log("Online users from backend:", users);
+      setOnlineUserIds(users.map(Number));
+    });
+
     return () => {
       socket.off("connect");
       socket.off("receive_message");
+      socket.off("get_online_users");
       socket.disconnect();
     };
-  }, []);
+  }, [currentUser.id]);
 
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      name: "Alex Rivera",
-      message: "The deploy pipeline is fixed now.",
-      time: "2m ago",
-      active: true,
-      img: "https://i.pravatar.cc/100?img=12",
-    },
-    {
-      id: 2,
-      name: "Sarah Chen",
-      message: "I've pushed the new React compone...",
-      time: "1h ago",
-      active: false,
-      img: "https://i.pravatar.cc/100?img=32",
-    },
-    {
-      id: 3,
-      name: "Marcus Wright",
-      message: "Check out this snippet I wrote.",
-      time: "3h ago",
-      active: true,
-      unread: true,
-      img: "https://i.pravatar.cc/100?img=56",
-    },
-    {
-      id: 4,
-      name: "Elena Popova",
-      message: "Meeting starts in 15 minutes.",
-      time: "5h ago",
-      active: false,
-      img: "https://i.pravatar.cc/100?img=47",
-    },
-    {
-      id: 99,
-      name: "Harshdeep",
-      message: "Start chat with Harshdeep",
-      time: "Now",
-      active: true,
-      img: "https://i.pravatar.cc/100?img=5",
-    },
-  ]);
+  useEffect(() => {
+    const fetchMessages = async () => {
+      try {
+        const response = await fetch(
+          `http://localhost:5000/api/messages/${currentUser.id}/${selectedUser.id}`
+        );
 
-  const [selectedUser, setSelectedUser] = useState(users[0]);
-  const [input, setInput] = useState("");
+        const data = await response.json();
 
-  const [messagesByUser, setMessagesByUser] = useState({
-    1: [
-      {
-        id: 1,
-        senderId: 1,
-        receiverId: 99,
-        message: "Hey Alex here 👋",
-        time: "10:15 AM",
-      },
-      {
-        id: 2,
-        senderId: 99,
-        receiverId: 1,
-        message: "Hey bro!",
-        time: "10:16 AM",
-      },
-    ],
-    2: [
-      {
-        id: 1,
-        senderId: 2,
-        receiverId: 99,
-        message: "Sarah pushed new components.",
-        time: "11:00 AM",
-      },
-    ],
-    3: [
-      {
-        id: 1,
-        senderId: 3,
-        receiverId: 99,
-        message: "Check this snippet.",
-        time: "01:00 PM",
-      },
-    ],
-    4: [
-      {
-        id: 1,
-        senderId: 4,
-        receiverId: 99,
-        message: "Meeting in 15 mins.",
-        time: "03:00 PM",
-      },
-    ],
-  });
+        setMessagesByUser((prev) => ({
+          ...prev,
+          [selectedUser.id]: data,
+        }));
+      } catch (error) {
+        console.log("Fetch messages error:", error);
+      }
+    };
+
+    fetchMessages();
+  }, [selectedUser.id, currentUser.id]);
 
   const currentMessages = messagesByUser[selectedUser.id] || [];
 
@@ -139,7 +128,6 @@ export default function DirectMessages() {
     if (input.trim() === "" && !file) return;
 
     const newMessage = {
-      id: Date.now(),
       senderId: currentUser.id,
       receiverId: selectedUser.id,
       message: input,
@@ -150,31 +138,31 @@ export default function DirectMessages() {
 
     socket.emit("send_message", newMessage);
 
-    //    setMessagesByUser((prev) => ({
-    //   ...prev,
-    //   [selectedUser.id]: [...(prev[selectedUser.id] || []), newMessage],
-    // }));
-
-    setUsers(
-      users.map((user) =>
+    setUsers((prevUsers) =>
+      prevUsers.map((user) =>
         user.id === selectedUser.id
           ? {
               ...user,
               message: input || file?.name || "Attachment",
               time: "Now",
             }
-          : user,
-      ),
+          : user
+      )
     );
 
     setInput("");
   };
 
+  const usersWithOnlineStatus = users.map((user) => ({
+    ...user,
+    active: onlineUserIds.includes(user.id),
+  }));
+
   return (
     <div className="min-h-screen bg-[#111111] text-white p-2 m-0 pt-0 flex items-center justify-center">
       <div className="w-full max-w-6xl h-[80vh] bg-[#1f1f1f] rounded-3xl overflow-hidden shadow-2xl flex border border-white/5">
         <UserList
-          users={users}
+          users={usersWithOnlineStatus}
           selectedUser={selectedUser}
           setSelectedUser={setSelectedUser}
         />
