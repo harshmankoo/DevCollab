@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import {
   Folder,
   User,
@@ -10,15 +11,38 @@ import {
   ListTodo,
 } from "lucide-react";
 
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 function Sidebar() {
   const navigate = useNavigate()
+  const location = useLocation();
+  const fileInputRef = useRef(null);
+  const isProjectPage = location.pathname === "/projects";
 
   const goToDashboard=()=>{
 
     navigate("/dashboard")
   }
+
+  const handleNewProjectClick = () => {
+    if (!isProjectPage) return;
+    fileInputRef.current?.click();
+  };
+
+  const handleFileSelect = (event) => {
+    const selectedFiles = Array.from(event.target.files || []);
+
+    if (selectedFiles.length > 0) {
+      window.dispatchEvent(
+        new CustomEvent("devcollab:sidebar-files-selected", {
+          detail: { files: selectedFiles },
+        })
+      );
+    }
+
+    event.target.value = "";
+  };
+
   return (
     <div className="h-screen w-60 bg-[#0b0f17] text-white flex flex-col justify-between p-4">
       <div>
@@ -73,9 +97,25 @@ function Sidebar() {
       </div>
 
       <div className="space-y-4">
-        <button className="w-full py-3 bg-blue-500 rounded-lg cursor-pointer hover:bg-blue-600">
-          New Project
-        </button>
+        {isProjectPage && (
+          <>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              onChange={handleFileSelect}
+              className="hidden"
+            />
+
+            <button
+              type="button"
+              onClick={handleNewProjectClick}
+              className="w-full py-3 bg-blue-500 rounded-lg cursor-pointer hover:bg-blue-600"
+            >
+              New Project
+            </button>
+          </>
+        )}
 
         <button className="flex items-center w-full gap-3 pt-3 text-gray-400 border-t border-gray-700 hover:text-white">
           <LogOut size={18} />
