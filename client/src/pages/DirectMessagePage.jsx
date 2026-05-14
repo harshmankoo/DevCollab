@@ -7,11 +7,13 @@ import MessageInput from "../components/chat/MessageInput";
 import { socket } from "../socket/socket";
 
 export default function DirectMessages() {
-  const currentUser = {
-    id: 99,
-    name: "Harshdeep",
-  };
+  const params = new URLSearchParams(window.location.search);
+  const userId = Number(params.get("userId")) || 99;
 
+  const currentUser = {
+    id: userId,
+    name: userId === 99 ? "Harshdeep" : "Alex Rivera",
+  };
   useEffect(() => {
     socket.connect();
 
@@ -21,6 +23,14 @@ export default function DirectMessages() {
 
     socket.on("receive_message", (data) => {
       console.log("Live message:", data);
+
+      const chatPartnerId =
+        data.senderId === currentUser.id ? data.receiverId : data.senderId;
+
+      setMessagesByUser((prev) => ({
+        ...prev,
+        [chatPartnerId]: [...(prev[chatPartnerId] || []), data],
+      }));
     });
 
     return () => {
@@ -63,6 +73,14 @@ export default function DirectMessages() {
       time: "5h ago",
       active: false,
       img: "https://i.pravatar.cc/100?img=47",
+    },
+    {
+      id: 99,
+      name: "Harshdeep",
+      message: "Start chat with Harshdeep",
+      time: "Now",
+      active: true,
+      img: "https://i.pravatar.cc/100?img=5",
     },
   ]);
 
@@ -132,10 +150,10 @@ export default function DirectMessages() {
 
     socket.emit("send_message", newMessage);
 
-    setMessagesByUser({
-      ...messagesByUser,
-      [selectedUser.id]: [...currentMessages, newMessage],
-    });
+    //    setMessagesByUser((prev) => ({
+    //   ...prev,
+    //   [selectedUser.id]: [...(prev[selectedUser.id] || []), newMessage],
+    // }));
 
     setUsers(
       users.map((user) =>
@@ -145,8 +163,8 @@ export default function DirectMessages() {
               message: input || file?.name || "Attachment",
               time: "Now",
             }
-          : user
-      )
+          : user,
+      ),
     );
 
     setInput("");
@@ -165,10 +183,7 @@ export default function DirectMessages() {
           <ChatHeader selectedUser={selectedUser} />
 
           <div className="flex-1 overflow-y-auto">
-            <MessageList
-              messages={currentMessages}
-              currentUser={currentUser}
-            />
+            <MessageList messages={currentMessages} currentUser={currentUser} />
           </div>
 
           <MessageInput
