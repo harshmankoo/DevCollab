@@ -105,7 +105,7 @@ export default function DirectMessages() {
     const fetchMessages = async () => {
       try {
         const response = await fetch(
-          `http://localhost:5000/api/messages/${currentUser.id}/${selectedUser.id}`
+          `http://localhost:5000/api/messages/${currentUser.id}/${selectedUser.id}`,
         );
 
         const data = await response.json();
@@ -123,31 +123,42 @@ export default function DirectMessages() {
   }, [selectedUser.id, currentUser.id]);
 
   const currentMessages = messagesByUser[selectedUser.id] || [];
-
-  const handleSendMessage = (file) => {
-    if (input.trim() === "" && !file) return;
+  
+  const handleSendMessage = ({ text, file, previewUrl }) => {
+    if (text.trim() === "" && !file) return;
 
     const newMessage = {
+      id: Date.now(),
       senderId: currentUser.id,
       receiverId: selectedUser.id,
-      message: input,
+      message: text,
       fileName: file?.name || "",
       fileType: file?.type || "",
-      time: "Now",
+      imagePreview: previewUrl || "",
+      createdAt: new Date(),
+      status: "delivered",
     };
 
     socket.emit("send_message", newMessage);
+
+    setMessagesByUser((prev) => ({
+      ...prev,
+      [selectedUser.id]: [...(prev[selectedUser.id] || []), newMessage],
+    }));
 
     setUsers((prevUsers) =>
       prevUsers.map((user) =>
         user.id === selectedUser.id
           ? {
               ...user,
-              message: input || file?.name || "Attachment",
-              time: "Now",
+              message: text || file?.name || "Attachment",
+              time: new Date().toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
             }
-          : user
-      )
+          : user,
+      ),
     );
 
     setInput("");

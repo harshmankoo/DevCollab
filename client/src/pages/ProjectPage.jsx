@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { UploadArea } from "../components/UploadArea";
 import FileCard from "../components/FileCard";
 import { Folder, ArrowLeft, Plus, X } from "lucide-react";
@@ -23,7 +23,7 @@ export default function ProjectPage() {
     setFolders((prev) => [...prev, newFolder]);
   };
 
-  const handleFilesUpload = (uploadedFiles) => {
+  const handleFilesUpload = useCallback((uploadedFiles) => {
     const newFiles = uploadedFiles.map((file) => ({
       id: Date.now() + Math.random(),
       name: file.name,
@@ -34,7 +34,29 @@ export default function ProjectPage() {
     }));
 
     setFiles((prev) => [...prev, ...newFiles]);
-  };
+  }, [selectedFolder]);
+
+  useEffect(() => {
+    const handleSidebarFilesSelected = (event) => {
+      const selectedFiles = event.detail?.files || [];
+
+      if (selectedFiles.length > 0) {
+        handleFilesUpload(selectedFiles);
+      }
+    };
+
+    window.addEventListener(
+      "devcollab:sidebar-files-selected",
+      handleSidebarFilesSelected
+    );
+
+    return () => {
+      window.removeEventListener(
+        "devcollab:sidebar-files-selected",
+        handleSidebarFilesSelected
+      );
+    };
+  }, [handleFilesUpload]);
 
   const visibleFiles = files.filter((file) =>
     selectedFolder ? file.folderId === selectedFolder.id : file.folderId === null

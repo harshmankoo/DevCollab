@@ -24,7 +24,7 @@ function Navbar() {
   const currentTitle = pageTitles[location.pathname] || "Dashboard";
 
   return (
-    <div className="relative h-16 bg-[#0b0f17]/80 backdrop-blur-lg text-white flex items-center justify-between px-6 border-b border-white/10 shadow-sm">
+    <div className="relative z-[9999] h-16 overflow-visible bg-[#0b0f17]/80 backdrop-blur-lg text-white flex items-center justify-between px-6 border-b border-white/10 shadow-sm">
       {/* LEFT */}
       <div className="flex items-center">
         <h1 className="text-lg font-semibold tracking-wide">
@@ -49,7 +49,7 @@ function Navbar() {
           <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-red-500 rounded-full"></span>
         </div>
 
-        <div className="relative">
+        <div className="relative z-[9999]">
           <div
             onClick={toggleMenu}
             className="flex items-center gap-3 cursor-pointer hover:bg-white/5 px-3 py-1.5 rounded-xl transition duration-200"
@@ -64,7 +64,7 @@ function Navbar() {
           </div>
 
           {open && (
-            <div className="absolute top-15 right-70 z-1">
+            <div className="absolute right-0 top-full mt-2 z-[9999]">
               <ProfileDropDown />
             </div>
           )}

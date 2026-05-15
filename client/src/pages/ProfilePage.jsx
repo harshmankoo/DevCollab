@@ -1,5 +1,21 @@
-import { useState, useRef } from "react";
-import { Camera, X, Check, User, Briefcase, FileText, Zap, Globe, Pencil } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Briefcase,
+  Camera,
+  Check,
+  FileText,
+  FolderKanban,
+  Globe,
+  Pencil,
+  Sparkles,
+  UploadCloud,
+  User,
+  X,
+  Zap,
+} from "lucide-react";
+
+const PROJECT_FILES_STORAGE_KEY = "devcollab_project_files";
+const SNIPPETS_STORAGE_KEY = "devcollab_snippets";
 
 const defaultData = {
   name: "HARSHDEEP SINGH",
@@ -8,13 +24,39 @@ const defaultData = {
   skills: "React, Node.js",
 };
 
+function getStoredItemCount(key) {
+  try {
+    const savedData = JSON.parse(localStorage.getItem(key) || "[]");
+
+    if (Array.isArray(savedData)) return savedData.length;
+    if (Array.isArray(savedData?.files)) return savedData.files.length;
+    if (Array.isArray(savedData?.items)) return savedData.items.length;
+
+    return 0;
+  } catch (error) {
+    console.error(`Could not read ${key} from localStorage`, error);
+    return 0;
+  }
+}
+
 export default function ProfilePage() {
   const [profileData, setProfileData] = useState(defaultData);
   const [draft, setDraft] = useState(defaultData);
   const [isEditing, setIsEditing] = useState(false);
   const [avatarSrc, setAvatarSrc] = useState(null);
   const [avatarDraft, setAvatarDraft] = useState(null);
+  const [stats, setStats] = useState({
+    totalContributions: 0,
+    activeProjects: 0,
+  });
   const fileRef = useRef();
+
+  useEffect(() => {
+    setStats({
+      totalContributions: getStoredItemCount(PROJECT_FILES_STORAGE_KEY),
+      activeProjects: getStoredItemCount(SNIPPETS_STORAGE_KEY),
+    });
+  }, []);
 
   const handleChange = (e) => {
     setDraft((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -45,235 +87,282 @@ export default function ProfilePage() {
     setIsEditing(true);
   };
 
-  const skills = profileData.skills.split(",").map((s) => s.trim()).filter(Boolean);
+  const skills = profileData.skills
+    .split(",")
+    .map((skill) => skill.trim())
+    .filter(Boolean);
   const currentAvatar = isEditing ? avatarDraft || avatarSrc : avatarSrc;
 
   return (
-    <div className="min-h-screen bg-[#0f0f0f] text-white p-8 flex flex-col gap-10">
+    <div className="min-h-screen bg-[#0b0f17] p-6 text-white lg:p-8">
+      <div className="mx-auto flex max-w-7xl flex-col gap-8">
+        <header>
+          <p className="text-xs font-semibold tracking-[0.3em] text-blue-400">
+            DEVCOLLAB / PROFILE
+          </p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight md:text-4xl">
+            Developer Profile
+          </h1>
+          <p className="mt-2 text-sm text-gray-400">
+            Manage your public identity, role, skills, and workspace summary.
+          </p>
+        </header>
 
-      {/* ── TOP ROW: Profile Card + Stats ── */}
-      <div className="flex gap-8 items-start">
+        <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+          <aside className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            {[
+              {
+                label: "Total Contributions",
+                value: stats.totalContributions,
+                helper: "Project files uploaded",
+                icon: UploadCloud,
+              },
+              {
+                label: "Active Projects",
+                value: stats.activeProjects,
+                helper: "Saved snippets/files",
+                icon: FolderKanban,
+              },
+            ].map((stat) => {
+              const Icon = stat.icon;
 
-        {/* ── PROFILE CARD ── */}
-        <div className="flex-1 bg-[#1a1a1a] rounded-3xl overflow-hidden shadow-2xl border border-white/5">
+              return (
+                <div
+                  key={stat.label}
+                  className="group rounded-2xl border border-white/10 bg-[#111827] p-5 shadow-xl shadow-black/20 transition hover:-translate-y-1 hover:border-blue-400/40"
+                >
+                  <div className="mb-6 flex items-center justify-between">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-400/20 bg-blue-500/10 text-blue-300">
+                      <Icon size={20} />
+                    </div>
+                    <Sparkles
+                      size={16}
+                      className="text-gray-600 transition group-hover:text-blue-400"
+                    />
+                  </div>
+                  <p className="text-3xl font-black text-white">{stat.value}</p>
+                  <p className="mt-2 text-sm font-semibold text-gray-300">
+                    {stat.label}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-500">{stat.helper}</p>
+                </div>
+              );
+            })}
+          </aside>
 
-          {/* Banner + Avatar */}
-          <div className="relative">
-            <div className="h-36 bg-gradient-to-br from-[#1e2a3a] via-[#1a2035] to-[#111827]" />
+          <section className="overflow-hidden rounded-3xl border border-white/10 bg-[#111827] shadow-2xl shadow-black/30">
+            <div className="relative">
+              <div className="h-40 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.35),transparent_35%),linear-gradient(135deg,#172033,#111827_45%,#0b0f17)]" />
 
-            {/* Avatar */}
-            <div className="absolute left-8 -bottom-12">
-              <div className="relative group w-24 h-24">
-                <div className="w-24 h-24 rounded-2xl border-4 border-[#1a1a1a] overflow-hidden bg-gradient-to-br from-blue-500/30 to-slate-700/60 flex items-center justify-center">
-                  {currentAvatar ? (
-                    <img src={currentAvatar} alt="avatar" className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-3xl font-bold text-white/40">
-                      {(isEditing ? draft.name : profileData.name)?.[0] ?? "?"}
-                    </span>
+              <div className="absolute left-6 -bottom-12 sm:left-8">
+                <div className="group relative h-24 w-24">
+                  <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-4 border-[#111827] bg-gradient-to-br from-blue-500/40 to-slate-700/70 shadow-2xl">
+                    {currentAvatar ? (
+                      <img
+                        src={currentAvatar}
+                        alt="avatar"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-3xl font-bold text-white/40">
+                        {(isEditing ? draft.name : profileData.name)?.[0] ??
+                          "?"}
+                      </span>
+                    )}
+                  </div>
+
+                  {isEditing && (
+                    <>
+                      <button
+                        onClick={() => fileRef.current.click()}
+                        className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl bg-black/60 opacity-0 transition-opacity group-hover:opacity-100"
+                      >
+                        <Camera size={20} className="text-white" />
+                        <span className="text-[10px] font-medium tracking-wide text-white">
+                          CHANGE
+                        </span>
+                      </button>
+                      <input
+                        ref={fileRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleImageChange}
+                      />
+                      <div
+                        onClick={() => fileRef.current.click()}
+                        className="absolute -bottom-1 -right-1 flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border-2 border-[#111827] bg-blue-500 transition hover:bg-blue-400"
+                      >
+                        <Camera size={13} className="text-white" />
+                      </div>
+                    </>
                   )}
                 </div>
+              </div>
 
-                {isEditing && (
+              <div className="absolute bottom-4 right-4 flex gap-2 sm:right-6">
+                {isEditing ? (
                   <>
                     <button
-                      onClick={() => fileRef.current.click()}
-                      className="absolute inset-0 rounded-2xl bg-black/60 flex flex-col items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                      onClick={handleCancel}
+                      className="flex items-center gap-1.5 rounded-xl border border-white/10 px-4 py-2 text-sm text-gray-300 transition hover:border-white/20 hover:bg-white/5 hover:text-white"
                     >
-                      <Camera size={20} className="text-white" />
-                      <span className="text-[10px] text-white font-medium tracking-wide">CHANGE</span>
+                      <X size={14} /> Cancel
                     </button>
-                    <input
-                      ref={fileRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleImageChange}
-                    />
-                    <div
-                      onClick={() => fileRef.current.click()}
-                      className="absolute -bottom-1 -right-1 w-7 h-7 rounded-lg bg-blue-500 border-2 border-[#1a1a1a] flex items-center justify-center cursor-pointer hover:bg-blue-400 transition"
+                    <button
+                      onClick={handleSave}
+                      className="flex items-center gap-1.5 rounded-xl bg-blue-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:bg-blue-400"
                     >
-                      <Camera size={13} className="text-white" />
-                    </div>
+                      <Check size={14} /> Save
+                    </button>
                   </>
+                ) : (
+                  <button
+                    onClick={startEditing}
+                    className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-black/20 px-4 py-2 text-sm text-gray-300 backdrop-blur transition hover:bg-white/10 hover:text-white"
+                  >
+                    <Pencil size={13} /> Edit Profile
+                  </button>
                 )}
               </div>
             </div>
 
-            {/* Edit / Save / Cancel */}
-            <div className="absolute right-6 bottom-4 flex gap-2">
+            <div className="px-6 pb-8 pt-16 sm:px-8">
               {isEditing ? (
-                <>
-                  <button
-                    onClick={handleCancel}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/10 text-gray-400 hover:text-white hover:border-white/20 text-sm transition"
-                  >
-                    <X size={14} /> Cancel
-                  </button>
-                  <button
-                    onClick={handleSave}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-sm font-semibold transition shadow-lg shadow-blue-500/20"
-                  >
-                    <Check size={14} /> Save
-                  </button>
-                </>
-              ) : (
-                <button
-                  onClick={startEditing}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/10 text-gray-400 hover:text-white hover:bg-white/5 text-sm transition"
-                >
-                  <Pencil size={13} /> Edit Profile
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Body */}
-          <div className="px-8 pt-16 pb-8">
-            {isEditing ? (
-              <div className="space-y-4">
-                {/* Name & Role */}
-                <div className="grid grid-cols-2 gap-3">
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-[11px] tracking-widest text-gray-500 font-semibold flex items-center gap-1.5">
-                      <User size={11} /> NAME
-                    </span>
-                    <input
-                      name="name"
-                      value={draft.name}
-                      onChange={handleChange}
-                      placeholder="Your name"
-                      className="bg-[#111] border border-white/8 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-blue-400/60 focus:ring-1 focus:ring-blue-400/20 transition placeholder:text-gray-600"
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-[11px] tracking-widest text-gray-500 font-semibold flex items-center gap-1.5">
-                      <Briefcase size={11} /> ROLE
-                    </span>
-                    <input
-                      name="role"
-                      value={draft.role}
-                      onChange={handleChange}
-                      placeholder="Your role"
-                      className="bg-[#111] border border-white/8 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-blue-400/60 focus:ring-1 focus:ring-blue-400/20 transition placeholder:text-gray-600"
-                    />
-                  </label>
-                </div>
-
-                {/* Bio */}
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[11px] tracking-widest text-gray-500 font-semibold flex items-center gap-1.5">
-                    <FileText size={11} /> BIO
-                  </span>
-                  <textarea
-                    name="bio"
-                    value={draft.bio}
-                    onChange={handleChange}
-                    placeholder="Write a short bio..."
-                    rows={3}
-                    className="bg-[#111] border border-white/8 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-blue-400/60 focus:ring-1 focus:ring-blue-400/20 transition resize-none placeholder:text-gray-600 leading-relaxed"
-                  />
-                </label>
-
-                {/* Skills */}
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[11px] tracking-widest text-gray-500 font-semibold flex items-center gap-1.5">
-                    <Zap size={11} /> SKILLS
-                    <span className="text-gray-600 text-[10px] normal-case tracking-normal ml-1">comma separated</span>
-                  </span>
-                  <input
-                    name="skills"
-                    value={draft.skills}
-                    onChange={handleChange}
-                    placeholder="React, Node.js, TypeScript..."
-                    className="bg-[#111] border border-white/8 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-blue-400/60 focus:ring-1 focus:ring-blue-400/20 transition placeholder:text-gray-600"
-                  />
-                  {draft.skills.trim() && (
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {draft.skills.split(",").map((s, i) =>
-                        s.trim() ? (
-                          <span key={i} className="bg-blue-500/10 border border-blue-500/20 text-blue-300 px-3 py-1 rounded-full text-xs">
-                            {s.trim()}
-                          </span>
-                        ) : null
-                      )}
-                    </div>
-                  )}
-                </label>
-              </div>
-            ) : (
-              <div>
-                <div className="mb-5">
-                  <h2 className="text-2xl font-bold text-white tracking-tight leading-tight">
-                    {profileData.name}
-                  </h2>
-                  <p className="text-sm tracking-[3px] text-blue-400/80 font-medium mt-1">
-                    {profileData.role.toUpperCase()}
-                  </p>
-                </div>
-
-                <p className="text-gray-400 text-sm leading-7 mb-6">{profileData.bio}</p>
-
-                <div className="mb-6">
-                  <p className="text-[11px] tracking-widest text-gray-600 font-semibold mb-3 flex items-center gap-1.5">
-                    <Zap size={11} /> SKILLS
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {skills.map((skill, i) => (
-                      <span
-                        key={i}
-                        className="bg-white/5 border border-white/8 text-gray-300 px-4 py-1.5 rounded-full text-xs font-medium hover:bg-white/10 hover:border-white/15 transition"
-                      >
-                        {skill}
+                <div className="space-y-4">
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <label className="flex flex-col gap-1.5">
+                      <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-widest text-gray-500">
+                        <User size={11} /> NAME
                       </span>
-                    ))}
+                      <input
+                        name="name"
+                        value={draft.name}
+                        onChange={handleChange}
+                        placeholder="Your name"
+                        className="rounded-xl border border-white/10 bg-[#0b0f17] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-blue-400/60 focus:ring-1 focus:ring-blue-400/20"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1.5">
+                      <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-widest text-gray-500">
+                        <Briefcase size={11} /> ROLE
+                      </span>
+                      <input
+                        name="role"
+                        value={draft.role}
+                        onChange={handleChange}
+                        placeholder="Your role"
+                        className="rounded-xl border border-white/10 bg-[#0b0f17] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-blue-400/60 focus:ring-1 focus:ring-blue-400/20"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="flex flex-col gap-1.5">
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-widest text-gray-500">
+                      <FileText size={11} /> BIO
+                    </span>
+                    <textarea
+                      name="bio"
+                      value={draft.bio}
+                      onChange={handleChange}
+                      placeholder="Write a short bio..."
+                      rows={3}
+                      className="resize-none rounded-xl border border-white/10 bg-[#0b0f17] px-4 py-3 text-sm leading-relaxed text-white outline-none transition placeholder:text-gray-600 focus:border-blue-400/60 focus:ring-1 focus:ring-blue-400/20"
+                    />
+                  </label>
+
+                  <label className="flex flex-col gap-1.5">
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-widest text-gray-500">
+                      <Zap size={11} /> SKILLS
+                      <span className="ml-1 text-[10px] normal-case tracking-normal text-gray-600">
+                        comma separated
+                      </span>
+                    </span>
+                    <input
+                      name="skills"
+                      value={draft.skills}
+                      onChange={handleChange}
+                      placeholder="React, Node.js, TypeScript..."
+                      className="rounded-xl border border-white/10 bg-[#0b0f17] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-blue-400/60 focus:ring-1 focus:ring-blue-400/20"
+                    />
+
+                    {draft.skills.trim() && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {draft.skills.split(",").map((skill, index) =>
+                          skill.trim() ? (
+                            <span
+                              key={index}
+                              className="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs text-blue-300"
+                            >
+                              {skill.trim()}
+                            </span>
+                          ) : null
+                        )}
+                      </div>
+                    )}
+                  </label>
+                </div>
+              ) : (
+                <div>
+                  <div className="mb-5">
+                    <h2 className="text-2xl font-bold leading-tight tracking-tight text-white">
+                      {profileData.name}
+                    </h2>
+                    <p className="mt-1 text-sm font-medium tracking-[3px] text-blue-400/80">
+                      {profileData.role.toUpperCase()}
+                    </p>
+                  </div>
+
+                  <p className="mb-6 max-w-3xl text-sm leading-7 text-gray-400">
+                    {profileData.bio}
+                  </p>
+
+                  <div className="mb-6">
+                    <p className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold tracking-widest text-gray-500">
+                      <Zap size={11} /> SKILLS
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {skills.map((skill, index) => (
+                        <span
+                          key={index}
+                          className="rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-gray-300 transition hover:border-blue-400/40 hover:bg-blue-500/10 hover:text-blue-200"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-white/10 pt-5">
+                    <button className="flex h-9 items-center gap-2 rounded-xl border border-white/10 px-5 text-sm text-gray-400 transition hover:border-white/20 hover:text-white">
+                      <Globe size={13} /> Public Profile
+                    </button>
+                    <span className="text-[11px] text-gray-600">
+                      @{profileData.name.toLowerCase().replace(/\s+/g, "")}
+                    </span>
                   </div>
                 </div>
-
-                <div className="border-t border-white/5 pt-5 flex items-center justify-between">
-                  <button className="h-9 px-5 rounded-xl border border-white/10 text-gray-400 hover:text-white hover:border-white/20 text-sm flex items-center gap-2 transition">
-                    <Globe size={13} /> Public Profile
-                  </button>
-                  <span className="text-[11px] text-gray-700">
-                    @{profileData.name.toLowerCase().replace(/\s+/g, "")}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* ── STATS CARDS ── */}
-        <div className="w-[220px] flex flex-col gap-5 shrink-0">
-          {[
-            { label: "TOTAL CONTRIBUTIONS", value: "12,482" },
-            { label: "ACTIVE PROJECTS", value: "14" },
-            { label: "CERTIFICATIONS", value: "6" },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="bg-[#1b1b1b] border border-white/10 rounded-2xl p-6 flex flex-col justify-between h-32"
-            >
-              <span className="text-[11px] tracking-[3px] text-gray-400">{stat.label}</span>
-              <h2 className="text-3xl font-bold">{stat.value}</h2>
+              )}
             </div>
-          ))}
+          </section>
         </div>
-      </div>
 
-      {/* ── RECENT ACTIVITY ── */}
-      <div>
-        <h1 className="text-2xl font-bold mb-5 tracking-wide">RECENT ACTIVITY</h1>
-        <div className="bg-[#1b1b1b] border border-white/10 rounded-2xl p-6">
-          <span className="text-xs text-gray-500">2 HOURS AGO</span>
-          <h2 className="text-xl font-bold mt-2">Updated profile information</h2>
-          <p className="text-gray-400 mt-2 text-sm leading-relaxed">
-            User changed profile details, skills, role, and bio successfully.
-          </p>
-        </div>
+        <section>
+          <h2 className="mb-5 text-xl font-bold tracking-wide text-white">
+            RECENT ACTIVITY
+          </h2>
+          <div className="rounded-2xl border border-white/10 bg-[#111827] p-6 shadow-xl shadow-black/20 transition hover:border-blue-400/30">
+            <span className="text-xs text-gray-500">2 HOURS AGO</span>
+            <h3 className="mt-2 text-xl font-bold">
+              Updated profile information
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-gray-400">
+              User changed profile details, skills, role, and bio successfully.
+            </p>
+          </div>
+        </section>
       </div>
-
     </div>
   );
 }
