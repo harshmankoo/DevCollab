@@ -15,7 +15,7 @@ export default function ChatHeader() {
 
         <div>
           <h2 className="text-sm font-semibold">Alex Rivera</h2>
-          <p className="text-xs text-green-400 font-medium">● ACTIVE NOW</p>
+
         </div>
       </div>
 

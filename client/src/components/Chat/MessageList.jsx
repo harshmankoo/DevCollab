@@ -13,11 +13,16 @@ export default function MessageList({ messages = [], currentUser }) {
       <div className="space-y-8">
         {messages.map((msg) => (
           <MessageBubble
-            key={msg.id}
-            message={msg.message}
-            time={msg.time}
+            key={msg._id || msg.id}
+            message={msg.message || msg.text || ""}
+            time={new Date(msg.createdAt).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
             fileName={msg.fileName}
             fileType={msg.fileType}
+            imagePreview={msg.imagePreview}
+            status={msg.status}
             isOwnMessage={msg.senderId === currentUser.id}
           />
         ))}

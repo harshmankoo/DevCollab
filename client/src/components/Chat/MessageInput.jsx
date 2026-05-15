@@ -5,14 +5,23 @@ import { useRef, useState } from "react";
 export default function MessageInput({ input, setInput, onSend }) {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
 
   const fileInputRef = useRef(null);
 
-  const handleSend = () => {
-    onSend(selectedFile);
-    setSelectedFile(null);
-    setShowEmojiPicker(false);
-  };
+ const handleSend = () => {
+  if (input.trim() === "" && !selectedFile) return;
+
+  onSend({
+    text: input,
+    file: selectedFile,
+    previewUrl: previewUrl,
+  });
+
+  setSelectedFile(null);
+  setPreviewUrl("");
+  setShowEmojiPicker(false);
+};
 
   return (
     <div className="p-4 border-t border-white/5 relative">
@@ -25,6 +34,13 @@ export default function MessageInput({ input, setInput, onSend }) {
 
           if (file) {
             setSelectedFile(file);
+
+            if (file.type.startsWith("image/")) {
+              const imageUrl = URL.createObjectURL(file);
+              setPreviewUrl(imageUrl);
+            } else {
+              setPreviewUrl("");
+            }
           }
         }}
       />
@@ -41,15 +57,28 @@ export default function MessageInput({ input, setInput, onSend }) {
       )}
 
       {selectedFile && (
-        <div className="mb-3 flex items-center justify-between bg-[#111111] border border-white/5 rounded-xl px-4 py-2 text-xs text-gray-300">
-          <span className="truncate">Attached: {selectedFile.name}</span>
+        <div className="mb-3 bg-[#111111] border border-white/5 rounded-xl px-4 py-3 text-xs text-gray-300">
+          <div className="flex items-center justify-between">
+            <span className="truncate">Attached: {selectedFile.name}</span>
 
-          <button
-            onClick={() => setSelectedFile(null)}
-            className="text-gray-500 hover:text-red-400 transition"
-          >
-            <X size={16} />
-          </button>
+            <button
+              onClick={() => {
+                setSelectedFile(null);
+                setPreviewUrl("");
+              }}
+              className="text-gray-500 hover:text-red-400 transition"
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          {previewUrl && (
+            <img
+              src={previewUrl}
+              alt="preview"
+              className="mt-3 max-h-40 rounded-xl object-cover"
+            />
+          )}
         </div>
       )}
 

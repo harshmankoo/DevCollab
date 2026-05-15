@@ -5,6 +5,8 @@ export default function MessageBubble({
   code,
   fileName,
   fileType,
+  imagePreview,
+  status,
   isOwnMessage,
 }) {
   const isSent = isOwnMessage;
@@ -33,14 +35,19 @@ export default function MessageBubble({
         >
           {message && <p>{message}</p>}
 
+          {imagePreview && (
+            <img
+              src={imagePreview}
+              alt="preview"
+              className="mt-3 rounded-xl max-h-60 object-cover"
+            />
+          )}
+
           {fileName && (
             <div className="mt-3 rounded-xl bg-black/30 px-4 py-3 text-xs">
               <p className="font-medium">📎 {fileName}</p>
-              {fileType && (
-                <p className="mt-1 opacity-70">
-                  {fileType}
-                </p>
-              )}
+
+              {fileType && <p className="mt-1 opacity-70">{fileType}</p>}
             </div>
           )}
 
@@ -51,10 +58,14 @@ export default function MessageBubble({
           )}
         </div>
 
-        {time && (
-          <span className="text-[11px] text-gray-500 mt-2">{time}</span>
-        )}
+        <div className="flex items-center gap-2 mt-2">
+          {time && <span className="text-[11px] text-gray-500">{time}</span>}
+
+          {isOwnMessage && status && (
+            <span className="text-[11px] text-blue-400">{status}</span>
+          )}
+        </div>
       </div>
     </div>
   );
-}   
+}
