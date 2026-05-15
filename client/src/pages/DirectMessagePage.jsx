@@ -131,7 +131,7 @@ export default function DirectMessages() {
       senderId: currentUser.id,
       receiverId: selectedUser.id,
       message: input,
-      fileName: file?.name || "",
+      fileName: file?.name || "",  
       fileType: file?.type || "",
       time: "Now",
     };
