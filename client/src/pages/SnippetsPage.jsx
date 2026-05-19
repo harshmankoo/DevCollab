@@ -1,10 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { BookOpen, Code2 } from "lucide-react";
 import SnippetCard from "../components/Snippets/SnippetCard";
 import SnippetForm from "../components/Snippets/SnippetForm";
 import SnippetSearch from "../components/Snippets/SnippetSearch";
-
-const STORAGE_KEY = "devcollab_snippets";
 
 function getToday() {
   return new Date().toLocaleDateString("en-IN", {
@@ -14,66 +12,69 @@ function getToday() {
   });
 }
 
+function getSnippetCategory(snippet) {
+  return snippet.language || snippet.fileType || "";
+}
+
+function getLanguagesFromSnippets(snippets) {
+  const languageList = [];
+
+  snippets.forEach((snippet) => {
+    const category = getSnippetCategory(snippet);
+
+    if (category && !languageList.includes(category)) {
+      languageList.push(category);
+    }
+  });
+
+  return languageList.sort();
+}
+
+function getFilteredSnippets(snippets, searchTerm, languageFilter) {
+  const searchText = searchTerm.trim().toLowerCase();
+
+  return snippets.filter((snippet) => {
+    const title = snippet.title.toLowerCase();
+    const category = getSnippetCategory(snippet);
+    const categoryText = category.toLowerCase();
+
+    const searchMatches =
+      title.includes(searchText) || categoryText.includes(searchText);
+
+    const filterMatches =
+      languageFilter === "all" || category === languageFilter;
+
+    return searchMatches && filterMatches;
+  });
+}
+
 export default function SnippetsPage() {
+  // These state values are the data that can change while the page is open.
   const [snippets, setSnippets] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [languageFilter, setLanguageFilter] = useState("all");
   const [copiedId, setCopiedId] = useState(null);
-  const [isStorageLoaded, setIsStorageLoaded] = useState(false);
 
-  useEffect(() => {
-    queueMicrotask(() => {
-      try {
-        const savedSnippets = localStorage.getItem(STORAGE_KEY);
-
-        if (savedSnippets) {
-          setSnippets(JSON.parse(savedSnippets));
-        }
-      } catch (error) {
-        console.error("Could not load snippets:", error);
-      } finally {
-        setIsStorageLoaded(true);
-      }
-    });
-  }, []);
-
-  useEffect(() => {
-    if (isStorageLoaded) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(snippets));
-    }
-  }, [snippets, isStorageLoaded]);
-
-  const languages = useMemo(() => {
-    const allLanguages = snippets
-      .map((snippet) => snippet.language || snippet.fileType)
-      .filter(Boolean);
-
-    return [...new Set(allLanguages)].sort();
-  }, [snippets]);
-
-  const filteredSnippets = useMemo(() => {
-    const normalizedSearch = searchTerm.trim().toLowerCase();
-
-    return snippets.filter((snippet) => {
-      const title = snippet.title.toLowerCase();
-      const language = (snippet.language || snippet.fileType || "").toLowerCase();
-      const matchesSearch =
-        title.includes(normalizedSearch) || language.includes(normalizedSearch);
-      const matchesFilter =
-        languageFilter === "all" ||
-        snippet.language === languageFilter ||
-        snippet.fileType === languageFilter;
-
-      return matchesSearch && matchesFilter;
-    });
-  }, [snippets, searchTerm, languageFilter]);
+  const languages = getLanguagesFromSnippets(snippets);
+  const filteredSnippets = getFilteredSnippets(
+    snippets,
+    searchTerm,
+    languageFilter
+  );
+  const hasNoSnippets = snippets.length === 0;
+  const hasNoFilteredResults = filteredSnippets.length === 0;
+  const emptyTitle = hasNoSnippets ? "No snippets yet" : "No matching snippets";
+  const emptyMessage = hasNoSnippets
+    ? "Add your first code snippet or select a local file to start building your personal library."
+    : "Try another search term or switch the filter back to all languages.";
 
   const handleAddSnippet = (formData) => {
     const createdAt = getToday();
     const newItems = [];
 
+    // A form can create a code snippet, a file snippet, or both.
     if (formData.code.trim()) {
-      newItems.push({
+      const codeSnippet = {
         id: crypto.randomUUID(),
         type: "code",
         title: formData.title.trim(),
@@ -81,11 +82,13 @@ export default function SnippetsPage() {
         description: formData.description.trim(),
         code: formData.code.trim(),
         createdAt,
-      });
+      };
+
+      newItems.push(codeSnippet);
     }
 
     if (formData.file) {
-      newItems.push({
+      const fileSnippet = {
         id: crypto.randomUUID(),
         type: "file",
         title: formData.title.trim(),
@@ -95,16 +98,20 @@ export default function SnippetsPage() {
         fileType: formData.file.type,
         fileSize: formData.file.size,
         createdAt,
-      });
+      };
+
+      newItems.push(fileSnippet);
     }
 
-    setSnippets((current) => [...newItems, ...current]);
+    setSnippets((currentSnippets) => {
+      return [...newItems, ...currentSnippets];
+    });
   };
 
   const handleDeleteSnippet = (snippetId) => {
-    setSnippets((current) =>
-      current.filter((snippet) => snippet.id !== snippetId)
-    );
+    setSnippets((currentSnippets) => {
+      return currentSnippets.filter((snippet) => snippet.id !== snippetId);
+    });
   };
 
   const handleCopyCode = async (snippet) => {
@@ -158,24 +165,14 @@ export default function SnippetsPage() {
               languages={languages}
             />
 
-            {filteredSnippets.length === 0 ? (
+            {hasNoFilteredResults ? (
               <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#111827] p-8 text-center">
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-500/10 text-blue-300">
-                  {snippets.length === 0 ? (
-                    <BookOpen size={28} />
-                  ) : (
-                    <Code2 size={28} />
-                  )}
+                  {hasNoSnippets ? <BookOpen size={28} /> : <Code2 size={28} />}
                 </div>
-                <h2 className="text-lg font-bold text-white">
-                  {snippets.length === 0
-                    ? "No snippets yet"
-                    : "No matching snippets"}
-                </h2>
+                <h2 className="text-lg font-bold text-white">{emptyTitle}</h2>
                 <p className="mt-2 max-w-md text-sm leading-6 text-gray-400">
-                  {snippets.length === 0
-                    ? "Add your first code snippet or select a local file to start building your personal library."
-                    : "Try another search term or switch the filter back to all languages."}
+                  {emptyMessage}
                 </p>
               </div>
             ) : (
