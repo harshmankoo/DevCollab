@@ -38,7 +38,7 @@ export default function SnippetCard({
 
         <button
           type="button"
-          onClick={() => onDeleteSnippet(snippet.id)}
+    onClick={() => onDeleteSnippet(snippet._id)}
           className="rounded-lg p-2 text-gray-500 transition hover:bg-red-500/10 hover:text-red-300"
           title="Delete"
         >
