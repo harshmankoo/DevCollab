@@ -1,16 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { BookOpen, Code2 } from "lucide-react";
 import SnippetCard from "../components/Snippets/SnippetCard";
 import SnippetForm from "../components/Snippets/SnippetForm";
 import SnippetSearch from "../components/Snippets/SnippetSearch";
-
-function getToday() {
-  return new Date().toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 function getSnippetCategory(snippet) {
   return snippet.language || snippet.fileType || "";
@@ -34,7 +26,7 @@ function getFilteredSnippets(snippets, searchTerm, languageFilter) {
   const searchText = searchTerm.trim().toLowerCase();
 
   return snippets.filter((snippet) => {
-    const title = snippet.title.toLowerCase();
+    const title = snippet.title?.toLowerCase() || "";
     const category = getSnippetCategory(snippet);
     const categoryText = category.toLowerCase();
 
@@ -49,74 +41,83 @@ function getFilteredSnippets(snippets, searchTerm, languageFilter) {
 }
 
 export default function SnippetsPage() {
-  // These state values are the data that can change while the page is open.
   const [snippets, setSnippets] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [languageFilter, setLanguageFilter] = useState("all");
   const [copiedId, setCopiedId] = useState(null);
 
+  const fetchSnippets = async () => {
+    try {
+      const res = await fetch("http://localhost:5000/api/snippets");
+      const data = await res.json();
+
+      setSnippets(data);
+    } catch (error) {
+      console.log("Error fetching snippets:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchSnippets();
+  }, []);
+
   const languages = getLanguagesFromSnippets(snippets);
+
   const filteredSnippets = getFilteredSnippets(
     snippets,
     searchTerm,
     languageFilter
   );
+
   const hasNoSnippets = snippets.length === 0;
   const hasNoFilteredResults = filteredSnippets.length === 0;
   const emptyTitle = hasNoSnippets ? "No snippets yet" : "No matching snippets";
   const emptyMessage = hasNoSnippets
-    ? "Add your first code snippet or select a local file to start building your personal library."
+    ? "Add your first code snippet to start building your personal library."
     : "Try another search term or switch the filter back to all languages.";
 
-  const handleAddSnippet = (formData) => {
-    const createdAt = getToday();
-    const newItems = [];
-
-    // A form can create a code snippet, a file snippet, or both.
-    if (formData.code.trim()) {
-      const codeSnippet = {
-        id: crypto.randomUUID(),
-        type: "code",
+  const handleAddSnippet = async (formData) => {
+    try {
+      const snippetData = {
         title: formData.title.trim(),
         language: formData.language.trim() || "Plain Text",
-        description: formData.description.trim(),
         code: formData.code.trim(),
-        createdAt,
-      };
-
-      newItems.push(codeSnippet);
-    }
-
-    if (formData.file) {
-      const fileSnippet = {
-        id: crypto.randomUUID(),
-        type: "file",
-        title: formData.title.trim(),
-        language: "File",
         description: formData.description.trim(),
-        fileName: formData.file.name,
-        fileType: formData.file.type,
-        fileSize: formData.file.size,
-        createdAt,
       };
 
-      newItems.push(fileSnippet);
-    }
+      const res = await fetch("http://localhost:5000/api/snippets", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(snippetData),
+      });
 
-    setSnippets((currentSnippets) => {
-      return [...newItems, ...currentSnippets];
-    });
+      const data = await res.json();
+
+      setSnippets((currentSnippets) => [data, ...currentSnippets]);
+    } catch (error) {
+      console.log("Error adding snippet:", error);
+    }
   };
 
-  const handleDeleteSnippet = (snippetId) => {
-    setSnippets((currentSnippets) => {
-      return currentSnippets.filter((snippet) => snippet.id !== snippetId);
-    });
+  const handleDeleteSnippet = async (snippetId) => {
+    try {
+      await fetch(`http://localhost:5000/api/snippets/${snippetId}`, {
+        method: "DELETE",
+      });
+
+      setSnippets((currentSnippets) =>
+        currentSnippets.filter((snippet) => snippet._id !== snippetId)
+      );
+    } catch (error) {
+      console.log("Error deleting snippet:", error);
+    }
   };
 
   const handleCopyCode = async (snippet) => {
     await navigator.clipboard.writeText(snippet.code);
-    setCopiedId(snippet.id);
+    setCopiedId(snippet._id);
     setTimeout(() => setCopiedId(null), 1500);
   };
 
@@ -179,11 +180,11 @@ export default function SnippetsPage() {
               <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
                 {filteredSnippets.map((snippet) => (
                   <SnippetCard
-                    key={snippet.id}
+                    key={snippet._id}
                     snippet={snippet}
                     onDeleteSnippet={handleDeleteSnippet}
                     onCopyCode={handleCopyCode}
-                    isCopied={copiedId === snippet.id}
+                    isCopied={copiedId === snippet._id}
                   />
                 ))}
               </div>
