@@ -9,6 +9,9 @@ import mongoose from "mongoose";
 import Message from "./models/Message.js";
 import authRoutes from "./routes/authRoutes.js";
 import backlogRoutes from "./routes/backlogRoutes.js";
+import snippetRoutes from "./routes/snippetRoutes.js";
+import uploadRoutes from "./routes/uploadRoutes.js";
+
 
 dotenv.config();
 
@@ -23,6 +26,8 @@ app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/backlog", backlogRoutes);
+app.use("/api/snippets", snippetRoutes);
+app.use("/api", uploadRoutes);
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
