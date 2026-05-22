@@ -22,11 +22,15 @@ export default function ProjectPage() {
   const [pendingFiles, setPendingFiles] = useState([]);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
+  // NEW STATES
+  const [showFolderInput, setShowFolderInput] = useState(false);
+  const [folderName, setFolderName] = useState("");
+
   const folderInputRef = useRef(null);
 
+  // UPDATED FUNCTION
   const createFolder = () => {
-    const folderName = prompt("Enter folder name");
-    if (!folderName) return;
+    if (!folderName.trim()) return;
 
     const newFolder = {
       id: Date.now(),
@@ -37,6 +41,9 @@ export default function ProjectPage() {
     };
 
     setFolders((prev) => [...prev, newFolder]);
+
+    setFolderName("");
+    setShowFolderInput(false);
   };
 
   const handleFilesUpload = useCallback((uploadedFiles) => {
@@ -257,13 +264,50 @@ export default function ProjectPage() {
           </button>
 
           {!selectedFolder && (
-            <button
-              onClick={createFolder}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-semibold transition"
-            >
-              <Plus size={16} />
-              New Folder
-            </button>
+            <div className="flex items-center gap-2">
+              {!showFolderInput ? (
+                <button
+                  onClick={() => setShowFolderInput(true)}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-semibold transition"
+                >
+                  <Plus size={16} />
+                  New Folder
+                </button>
+              ) : (
+                <div className="flex items-center gap-2 bg-[#0b1220] border border-white/10 rounded-xl p-2">
+                  <input
+                    type="text"
+                    placeholder="Folder name"
+                    value={folderName}
+                    onChange={(e) => setFolderName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        createFolder();
+                      }
+                    }}
+                    className="bg-transparent outline-none text-sm px-2 text-white placeholder:text-gray-500"
+                    autoFocus
+                  />
+
+                  <button
+                    onClick={createFolder}
+                    className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold"
+                  >
+                    Create
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setShowFolderInput(false);
+                      setFolderName("");
+                    }}
+                    className="px-3 py-1 rounded-lg bg-red-500/20 hover:bg-red-500 text-xs font-semibold text-red-300 hover:text-white transition"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>
