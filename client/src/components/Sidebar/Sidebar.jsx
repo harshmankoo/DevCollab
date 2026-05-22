@@ -44,7 +44,7 @@ function Sidebar() {
   };
 
   return (
-    <div className="h-screen w-60 bg-[#0b0f17] text-white flex flex-col justify-between p-4">
+    <div className="h-screen w-60 bg-black text-white flex flex-col justify-between p-4">
       <div>
         <div className="mb-8">
           <h1
@@ -117,7 +117,7 @@ function Sidebar() {
           </>
         )}
 
-        <button className="flex items-center w-full gap-3 pt-3 text-gray-400 border-t border-gray-700 hover:text-white">
+        <button onClick={()=>{navigate("/")}} className="flex items-center w-full gap-3 pt-3 text-gray-400 border-t border-gray-700 hover:text-white">
           <LogOut size={18} />
           <span>Logout</span>
         </button>

@@ -47,7 +47,7 @@ function Dashboard() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto text-center">
+    <div className="w-full max-w-4xl mx-auto text-center mt-10 ">
       <div className="inline-flex items-center gap-2 bg-white/10 text-xs text-gray-300 px-3 py-1 rounded-full mb-4">
         ✦ NEXT-GEN PREP ENGINE
       </div>
