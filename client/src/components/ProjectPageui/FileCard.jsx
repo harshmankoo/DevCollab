@@ -1,7 +1,6 @@
 import { FileText, Image, FileArchive, Code2 } from "lucide-react";
 
 export default function FileCard({ file, onClick }) {
-
   const getIcon = () => {
     if (file.type?.includes("image")) {
       return <Image className="text-pink-400" />;
@@ -30,27 +29,39 @@ export default function FileCard({ file, onClick }) {
       hover:border-blue-500/40 hover:bg-[#1a202b]
       transition-all duration-300"
     >
-      {/* TOP SECTION */}
       <div className="flex items-center gap-4 mb-4">
-
-        {/* ICON */}
         <div className="h-12 w-12 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 group-hover:scale-110 transition">
           {getIcon()}
         </div>
 
-        {/* FILE INFO */}
         <div className="flex flex-col overflow-hidden">
           <h2 className="text-md font-semibold text-gray-100 truncate">
-            {file.name}
+            {file.title || file.name}
           </h2>
 
           <span className="text-xs text-gray-400 truncate">
-            {file.type || "Unknown file"}
+            {file.category || "General"}
           </span>
         </div>
       </div>
 
-      {/* META INFO */}
+      <p className="text-sm text-gray-400 line-clamp-2 mb-4">
+        {file.description || "No description added"}
+      </p>
+
+      {file.tags?.length > 0 && (
+        <div className="flex flex-wrap gap-2 mb-4">
+          {file.tags.map((tag, index) => (
+            <span
+              key={index}
+              className="text-[11px] px-2 py-1 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/20"
+            >
+              #{tag}
+            </span>
+          ))}
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-y-2 text-xs text-gray-400">
         <p>
           Size:{" "}
@@ -60,11 +71,12 @@ export default function FileCard({ file, onClick }) {
         </p>
 
         <p>
-          By: <span className="text-gray-200">You</span>
+          By: <span className="text-gray-200">{file.uploadedBy || "You"}</span>
         </p>
 
         <p>
-          Date: <span className="text-gray-200">Today</span>
+          Date:{" "}
+          <span className="text-gray-200">{file.uploadedAt || "Today"}</span>
         </p>
 
         <p>
@@ -72,9 +84,11 @@ export default function FileCard({ file, onClick }) {
         </p>
       </div>
 
-      {/* BUTTON */}
       <button
-        onClick={onClick}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick();
+        }}
         className="mt-5 w-full py-2 rounded-xl bg-white/5 border border-white/10
         text-sm font-medium text-gray-200
         hover:bg-blue-600 hover:border-blue-600 hover:text-white

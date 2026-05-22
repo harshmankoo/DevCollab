@@ -26,9 +26,9 @@ export function UploadArea({ onFilesUpload }) {
         </h2>
 
         <span className="text-xs text-gray-500 mt-2">
-          Upload source files, design tokens, or documentation.
+          After upload, add title, description, category, and tags.
           <br />
-          Supports PDF, ZIP, JPG, and Markdown files up to 50MB.
+          This helps other users understand the file.
         </span>
 
         <button

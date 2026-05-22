@@ -1,4 +1,4 @@
-import FeatureCard from "../components/ProjectUi/FeatureCard";
+import FeatureCard from "../components/FeatureCard";
 import { AirVent, Code, Code2Icon, StarsIcon, User } from "lucide-react";
 import LandingPageImg from "../../src/Images/LandingPage.jpg"
 import MainFooter from "../components/Footer/Footer";
