@@ -24,7 +24,7 @@ function Navbar() {
   const currentTitle = pageTitles[location.pathname] || "Dashboard";
 
   return (
-    <div className="relative z-[9999] h-16 overflow-visible bg-[#0b0f17]/80 backdrop-blur-lg text-white flex items-center justify-between px-6 border-b border-white/10 shadow-sm">
+    <div className="relative z-[9999] h-16 overflow-visible bg-black backdrop-blur-lg text-white flex items-center justify-between px-6 border-b border-white/10 shadow-sm">
       {/* LEFT */}
       <div className="flex items-center">
         <h1 className="text-lg font-semibold tracking-wide">
