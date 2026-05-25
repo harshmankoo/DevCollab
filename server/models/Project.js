@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const projectSchema = new mongoose.Schema(
@@ -6,6 +5,7 @@ const projectSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
+      trim: true,
     },
 
     description: {
@@ -13,9 +13,26 @@ const projectSchema = new mongoose.Schema(
       default: "",
     },
 
+    coverImage: {
+      type: String,
+      default: "",
+    },
+
+    visibility: {
+      type: String,
+      enum: ["private", "team", "public"],
+      default: "private",
+    },
+
+    isArchived: {
+      type: Boolean,
+      default: false,
+    },
+
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
+      required: true,
     },
 
     collaborators: [
@@ -25,7 +42,9 @@ const projectSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
 export default mongoose.model("Project", projectSchema);

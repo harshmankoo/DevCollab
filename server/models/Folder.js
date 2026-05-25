@@ -1,5 +1,3 @@
-
-
 import mongoose from "mongoose";
 
 const folderSchema = new mongoose.Schema(
@@ -7,6 +5,7 @@ const folderSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
+      trim: true,
     },
 
     description: {
@@ -17,6 +16,7 @@ const folderSchema = new mongoose.Schema(
     project: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Project",
+      required: true,
     },
 
     createdBy: {
@@ -24,7 +24,9 @@ const folderSchema = new mongoose.Schema(
       ref: "User",
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
 export default mongoose.model("Folder", folderSchema);

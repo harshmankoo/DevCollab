@@ -1,11 +1,26 @@
-// routes/fileRoutes.js
-
 import express from "express";
+
 import upload from "../middleware/uploadMiddleware.js";
-import { uploadFile } from "../controllers/fileController.js";
+
+import {
+  uploadFile,
+  getFiles,
+  deleteFile,
+} from "../controllers/fileController.js";
 
 const router = express.Router();
 
-router.post("/upload", upload.single("file"), uploadFile);
+// Upload File
+router.post(
+  "/upload",
+  upload.single("file"),
+  uploadFile
+);
+
+// Get Files
+router.get("/:projectId", getFiles);
+
+// Delete File
+router.delete("/:id", deleteFile);
 
 export default router;

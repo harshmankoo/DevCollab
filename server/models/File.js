@@ -1,5 +1,3 @@
-// models/File.js
-
 import mongoose from "mongoose";
 
 const fileSchema = new mongoose.Schema(
@@ -22,16 +20,24 @@ const fileSchema = new mongoose.Schema(
 
     type: String,
 
+    extension: String,
+
     relativePath: String,
 
-    uploadedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+    isFavorite: {
+      type: Boolean,
+      default: false,
+    },
+
+    isDeleted: {
+      type: Boolean,
+      default: false,
     },
 
     project: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Project",
+      required: true,
     },
 
     folder: {
@@ -39,8 +45,15 @@ const fileSchema = new mongoose.Schema(
       ref: "Folder",
       default: null,
     },
+
+    uploadedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
 export default mongoose.model("File", fileSchema);
