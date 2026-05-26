@@ -1,167 +1,250 @@
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
-import { GoogleGenAI } from "@google/genai";
+  import express from "express";
+  import cors from "cors";
+  import dotenv from "dotenv";
+  import mongoose from "mongoose";
 
-import { createServer } from "http";
-import { Server } from "socket.io";
-import mongoose from "mongoose";
-import Message from "./models/Message.js";
-import authRoutes from "./routes/authRoutes.js";
-import backlogRoutes from "./routes/backlogRoutes.js";
-import snippetRoutes from "./routes/snippetRoutes.js";
-import uploadRoutes from "./routes/uploadRoutes.js";
+  import { GoogleGenAI } from "@google/genai";
 
+  import { createServer } from "http";
+  import { Server } from "socket.io";
 
-dotenv.config();
+  // Models
+  import Message from "./models/Message.js";
 
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB Connected"))
-  .catch((err) => console.log("Mongo Error:", err));
+  // Routes
+  import authRoutes from "./routes/authRoutes.js";
+  import backlogRoutes from "./routes/backlogRoutes.js";
+  import snippetRoutes from "./routes/snippetRoutes.js";
+  import uploadRoutes from "./routes/uploadRoutes.js";
+  import fileRoutes from "./routes/fileRoutes.js";
 
-const app = express();
+  dotenv.config();
 
-app.use(cors());
-app.use(express.json());
-app.use("/api/auth", authRoutes);
-app.use("/api/backlog", backlogRoutes);
-app.use("/api/snippets", snippetRoutes);
-app.use("/api", uploadRoutes);
+  // ======================
+  // MongoDB Connection
+  // ======================
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-});
-
-app.get("/", (req, res) => {
-  res.send("Server is running");
-});
-
-app.post("/api/ai/solve", async (req, res) => {
-  try {
-    console.log("POST route hit");
-
-    const { prompt } = req.body;
-
-    if (!prompt) {
-      return res.status(400).json({
-        answer: "Prompt is missing",
-      });
-    }
-
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
+  mongoose
+    .connect(process.env.MONGO_URI)
+    .then(() => {
+      console.log("✅ MongoDB Connected");
+    })
+    .catch((err) => {
+      console.log("❌ Mongo Error:", err.message);
     });
 
-    res.json({
-      answer: response.text,
-    });
-  } catch (error) {
-    console.log("AI ERROR:", error.message);
+  // ======================
+  // Express App
+  // ======================
 
-    res.status(500).json({
-      answer: "AI failed: " + error.message,
-    });
-  }
-});
+  const app = express();
 
-// get old messages between two users
-app.get("/api/messages/:user1/:user2", async (req, res) => {
-  try {
-    const { user1, user2 } = req.params;
+  // ======================
+  // Middlewares
+  // ======================
 
-    const messages = await Message.find({
-      $or: [
-        { senderId: Number(user1), receiverId: Number(user2) },
-        { senderId: Number(user2), receiverId: Number(user1) },
-      ],
-    }).sort({ createdAt: 1 });
+  app.use(
+    cors({
+      origin: "http://localhost:5173",
+      credentials: true,
+    })
+  );
 
-    res.json(messages);
-  } catch (error) {
-    console.log("Fetch messages error:", error.message);
+  app.use(express.json());
 
-    res.status(500).json({
-      message: "Failed to fetch messages",
-    });
-  }
-});
+  // ======================
+  // Routes
+  // ======================
 
-const httpServer = createServer(app);
+  app.use("/api/auth", authRoutes);
 
-const io = new Server(httpServer, {
-  cors: {
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST"],
-  },
-});
+  app.use("/api/backlog", backlogRoutes);
 
-// userId -> socketId
-const onlineUsers = {};
+  app.use("/api/snippets", snippetRoutes);
 
-io.on("connection", (socket) => {
-  console.log("User connected:", socket.id);
+  app.use("/api/uploads", uploadRoutes);
 
-  socket.on("add_user", (userId) => {
-    onlineUsers[userId] = socket.id;
+  app.use("/api/files", fileRoutes);
 
-    console.log("Online users:", onlineUsers);
+  // ======================
+  // Gemini AI Setup
+  // ======================
 
-    io.emit("get_online_users", Object.keys(onlineUsers));
+  const ai = new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY,
   });
 
-  socket.on("send_message", async (data) => {
+  // ======================
+  // Test Route
+  // ======================
+
+  app.get("/", (req, res) => {
+    res.send("🚀 Server is running");
+  });
+
+  // ======================
+  // AI Route
+  // ======================
+
+  app.post("/api/ai/solve", async (req, res) => {
     try {
-      console.log("Message received:", data);
+      const { prompt } = req.body;
 
-      const savedMessage = await Message.create({
-        senderId: data.senderId,
-        receiverId: data.receiverId,
-        message: data.message,
-        fileName: data.fileName || "",
-        fileType: data.fileType || "",
+      if (!prompt) {
+        return res.status(400).json({
+          answer: "Prompt is required",
+        });
+      }
+
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: prompt,
       });
 
-      const messageData = {
-        id: savedMessage._id,
-        senderId: savedMessage.senderId,
-        receiverId: savedMessage.receiverId,
-        message: savedMessage.message,
-        fileName: savedMessage.fileName,
-        fileType: savedMessage.fileType,
-        time: "Now",
-        createdAt: savedMessage.createdAt,
-      };
-
-      const receiverSocketId = onlineUsers[data.receiverId];
-
-      if (receiverSocketId) {
-        io.to(receiverSocketId).emit("receive_message", messageData);
-      }
-
-      socket.emit("receive_message", messageData);
+      res.status(200).json({
+        answer: response.text,
+      });
     } catch (error) {
-      console.log("Save message error:", error.message);
+      console.log("❌ AI ERROR:", error.message);
+
+      res.status(500).json({
+        answer: "AI failed: " + error.message,
+      });
     }
   });
 
-  socket.on("disconnect", () => {
-    for (let userId in onlineUsers) {
-      if (onlineUsers[userId] === socket.id) {
-        delete onlineUsers[userId];
+  // ======================
+  // Get Old Messages
+  // ======================
+
+  app.get("/api/messages/:user1/:user2", async (req, res) => {
+    try {
+      const { user1, user2 } = req.params;
+
+      const messages = await Message.find({
+        $or: [
+          {
+            senderId: Number(user1),
+            receiverId: Number(user2),
+          },
+          {
+            senderId: Number(user2),
+            receiverId: Number(user1),
+          },
+        ],
+      }).sort({ createdAt: 1 });
+
+      res.status(200).json(messages);
+    } catch (error) {
+      console.log("❌ Fetch Messages Error:", error.message);
+
+      res.status(500).json({
+        message: "Failed to fetch messages",
+      });
+    }
+  });
+
+  // ======================
+  // HTTP Server
+  // ======================
+
+  const httpServer = createServer(app);
+
+  // ======================
+  // Socket.io
+  // ======================
+
+  const io = new Server(httpServer, {
+    cors: {
+      origin: "http://localhost:5173",
+      methods: ["GET", "POST"],
+    },
+  });
+
+  // ======================
+  // Online Users Store
+  // ======================
+
+  const onlineUsers = {};
+
+  // ======================
+  // Socket Connection
+  // ======================
+
+  io.on("connection", (socket) => {
+    console.log("🟢 User Connected:", socket.id);
+
+    // Add User
+    socket.on("add_user", (userId) => {
+      onlineUsers[userId] = socket.id;
+
+      console.log("👥 Online Users:", onlineUsers);
+
+      io.emit("get_online_users", Object.keys(onlineUsers));
+    });
+
+    // Send Message
+    socket.on("send_message", async (data) => {
+      try {
+        console.log("📩 Message Received:", data);
+
+        const savedMessage = await Message.create({
+          senderId: data.senderId,
+          receiverId: data.receiverId,
+          message: data.message,
+          fileName: data.fileName || "",
+          fileType: data.fileType || "",
+        });
+
+        const messageData = {
+          id: savedMessage._id,
+          senderId: savedMessage.senderId,
+          receiverId: savedMessage.receiverId,
+          message: savedMessage.message,
+          fileName: savedMessage.fileName,
+          fileType: savedMessage.fileType,
+          time: "Now",
+          createdAt: savedMessage.createdAt,
+        };
+
+        // Receiver Socket
+        const receiverSocketId = onlineUsers[data.receiverId];
+
+        // Send to Receiver
+        if (receiverSocketId) {
+          io.to(receiverSocketId).emit(
+            "receive_message",
+            messageData
+          );
+        }
+
+        // Send Back to Sender
+        socket.emit("receive_message", messageData);
+      } catch (error) {
+        console.log("❌ Save Message Error:", error.message);
       }
-    }
+    });
 
-    console.log("User disconnected:", socket.id);
-    console.log("Online users after disconnect:", onlineUsers);
+    // Disconnect
+    socket.on("disconnect", () => {
+      for (let userId in onlineUsers) {
+        if (onlineUsers[userId] === socket.id) {
+          delete onlineUsers[userId];
+        }
+      }
 
-    io.emit("get_online_users", Object.keys(onlineUsers));
+      console.log("🔴 User Disconnected:", socket.id);
+
+      io.emit("get_online_users", Object.keys(onlineUsers));
+    });
   });
-});
 
-const PORT = process.env.PORT || 5000;
+  // ======================
+  // Start Server
+  // ======================
 
-httpServer.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
-});
+  const PORT = process.env.PORT || 5000;
+
+  httpServer.listen(PORT, () => {
+    console.log(`🚀 Server running on http://localhost:${PORT}`);
+  });
