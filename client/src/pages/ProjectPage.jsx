@@ -36,6 +36,11 @@ export default function ProjectPage() {
   const [showFolderInput, setShowFolderInput] = useState(false);
 
   const [folderName, setFolderName] = useState("");
+  const [folderUploadLoading, setFolderUploadLoading] = useState(false);
+  const [folderUploadError, setFolderUploadError] = useState("");
+  const [folderUploadProgress, setFolderUploadProgress] = useState({ uploaded: 0, total: 0 });
+  const [folderDeletingId, setFolderDeletingId] = useState(null);
+  const [folderDeleteError, setFolderDeleteError] = useState("");
 
   const folderInputRef = useRef(null);
 
@@ -169,75 +174,115 @@ export default function ProjectPage() {
   const MAX_FOLDER_SIZE = 10 * 1024 * 1024;
 
   const handleFolderUpload = async (e) => {
-    const uploadedFiles = Array.from(e.target.files);
+    const input = e.target;
+    const uploadedFiles = Array.from(input.files || []);
 
     if (!uploadedFiles.length) return;
 
     const totalSize = uploadedFiles.reduce((acc, file) => acc + file.size, 0);
 
     if (totalSize > MAX_FOLDER_SIZE) {
-      alert("Folder size must not exceed 10MB");
-
-      e.target.value = "";
-
+      setFolderUploadError("Folder size must not exceed 10MB.");
+      input.value = "";
       return;
     }
 
-    try {
-      let folderId = selectedFolder?._id;
+    setFolderUploadError("");
+    setFolderUploadLoading(true);
+    setFolderUploadProgress({ uploaded: 0, total: uploadedFiles.length });
 
-      // CREATE ROOT FOLDER
+    let folderId = selectedFolder?._id;
+    let createdFolder = null;
+    const uploadedFileIds = [];
+
+    try {
       if (!selectedFolder) {
-        const firstFilePath = uploadedFiles[0].webkitRelativePath;
+        const firstFilePath =
+          uploadedFiles[0].webkitRelativePath ||
+          uploadedFiles[0].path ||
+          uploadedFiles[0].name;
 
         const rootFolderName = firstFilePath.split("/")[0];
+        const folderNameToCreate = folders.some(
+          (folder) => folder.name === rootFolderName,
+        )
+          ? `${rootFolderName}-${Date.now()}`
+          : rootFolderName;
 
         const folderRes = await api.post("/folders", {
-          name: rootFolderName,
+          name: folderNameToCreate,
           description: "Uploaded Folder",
           projectId,
         });
 
         folderId = folderRes.data._id;
-
+        createdFolder = folderRes.data;
         setFolders((prev) => [...prev, folderRes.data]);
+        setSelectedFolder(folderRes.data);
       }
 
-      // UPLOAD FILES
-      const newUploadedFiles = [];
+      for (let index = 0; index < uploadedFiles.length; index += 1) {
+        const file = uploadedFiles[index];
+        const relativePath =
+          file.webkitRelativePath || file.path || file.name;
 
-      for (const file of uploadedFiles) {
         const formData = new FormData();
 
         formData.append("file", file);
-
         formData.append("name", file.name);
-
         formData.append("title", file.name);
-
         formData.append("description", "Uploaded from folder");
-
         formData.append("category", "General");
-
         formData.append("projectId", projectId);
-
         formData.append("folderId", folderId);
-
-        formData.append("relativePath", file.webkitRelativePath);
+        formData.append("relativePath", relativePath);
 
         const res = await api.post("/files/upload", formData);
+        uploadedFileIds.push(res.data._id);
 
-        newUploadedFiles.push(res.data);
+        setFolderUploadProgress({ uploaded: index + 1, total: uploadedFiles.length });
       }
 
       await fetchFiles();
-
-      e.target.value = "";
+      await fetchFolders();
     } catch (error) {
-      console.log(
-        "Folder Upload Error:",
-        error.response?.data || error.message,
-      );
+      const errorMessage =
+        error.response?.data?.message ||
+        error.response?.data ||
+        error.message ||
+        "Folder upload failed.";
+
+      setFolderUploadError(errorMessage);
+
+      if (uploadedFileIds.length > 0) {
+        await Promise.all(
+          uploadedFileIds.map(async (fileId) => {
+            try {
+              await api.delete(`/files/${fileId}`);
+            } catch (cleanupError) {
+              console.log("Cleanup file delete error:", cleanupError);
+            }
+          }),
+        );
+      }
+
+      if (createdFolder) {
+        try {
+          await api.delete(`/folders/${createdFolder._id}`);
+          setFolders((prev) =>
+            prev.filter((folder) => folder._id !== createdFolder._id),
+          );
+          if (selectedFolder?._id === createdFolder._id) {
+            setSelectedFolder(null);
+          }
+        } catch (cleanupError) {
+          console.log("Cleanup folder delete error:", cleanupError);
+        }
+      }
+    } finally {
+      setFolderUploadLoading(false);
+      setFolderUploadProgress({ uploaded: 0, total: 0 });
+      input.value = "";
     }
   };
 
@@ -264,6 +309,40 @@ export default function ProjectPage() {
       }
     } catch (error) {
       console.log("Delete Error:", error.response?.data || error.message);
+    }
+  };
+
+  const handleDeleteFolder = async (folderId) => {
+    const confirmDelete = window.confirm(
+      "Delete this folder and all files inside it?",
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+      setFolderDeletingId(folderId);
+      setFolderDeleteError("");
+
+      await api.delete(`/folders/${folderId}`);
+
+      setFolders((prev) => prev.filter((folder) => folder._id !== folderId));
+      setFiles((prev) =>
+        prev.filter((file) => String(file.folder) !== String(folderId)),
+      );
+
+      if (selectedFolder?._id === folderId) {
+        setSelectedFolder(null);
+        setSelectedFile(null);
+      }
+    } catch (error) {
+      const errorMessage =
+        error.response?.data?.message ||
+        error.response?.data ||
+        error.message ||
+        "Folder delete failed.";
+      setFolderDeleteError(errorMessage);
+    } finally {
+      setFolderDeletingId(null);
     }
   };
 
@@ -453,6 +532,25 @@ export default function ProjectPage() {
         <UploadArea onFilesUpload={handleFilesUpload} />
       </div>
 
+      {(folderUploadLoading || folderUploadError || folderDeleteError) && (
+        <div className="mb-4 rounded-2xl border border-white/10 bg-[#111827] p-4 text-sm">
+          {folderUploadLoading && (
+            <p className="text-blue-300">
+              Uploading folder: {folderUploadProgress.uploaded}/
+              {folderUploadProgress.total} files...
+            </p>
+          )}
+
+          {folderUploadError && (
+            <p className="text-red-400">{folderUploadError}</p>
+          )}
+
+          {folderDeleteError && (
+            <p className="text-red-400">{folderDeleteError}</p>
+          )}
+        </div>
+      )}
+
       {/* MAIN GRID */}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
@@ -482,25 +580,44 @@ export default function ProjectPage() {
                   {folders.map((folder) => (
                     <div
                       key={folder._id}
-                      onClick={() => {
-                        setSelectedFolder(folder);
-
-                        setSelectedFile(null);
-                      }}
-                      className="cursor-pointer bg-[#111827] border border-white/10 rounded-2xl p-5 hover:border-blue-500 transition"
+                      className="group relative bg-[#111827] border border-white/10 rounded-2xl p-5 hover:border-blue-500 transition"
                     >
+                      <button
+                        onClick={() => {
+                          setSelectedFolder(folder);
+                          setSelectedFile(null);
+                        }}
+                        className="absolute inset-0"
+                        aria-label={`Open ${folder.name}`}
+                        type="button"
+                      />
+
+                      <button
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleDeleteFolder(folder._id);
+                        }}
+                        className="absolute top-4 right-4 rounded-full bg-red-500/10 p-2 text-red-400 hover:bg-red-500/20"
+                        disabled={folderDeletingId === folder._id}
+                        aria-label={`Delete ${folder.name}`}
+                      >
+                        {folderDeletingId === folder._id ? (
+                          <span className="text-xs">...</span>
+                        ) : (
+                          <Trash2 size={14} />
+                        )}
+                      </button>
+
                       <div className="h-12 w-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4">
                         <Folder className="text-blue-400" size={26} />
                       </div>
 
                       <h3 className="font-bold truncate">{folder.name}</h3>
                       <p className="text-xs text-gray-500 mt-1">
-                        {
-                          files.filter(
-                            (file) =>
-                              String(file.folder) === String(folder._id),
-                          ).length
-                        }{" "}
+                        {files.filter(
+                          (file) =>
+                            String(file.folder) === String(folder._id),
+                        ).length}{" "}
                         files
                       </p>
                     </div>

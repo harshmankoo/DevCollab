@@ -3,6 +3,7 @@ import express from "express";
 import {
   createFolder,
   getFolders,
+  deleteFolder,
 } from "../controllers/folderController.js";
 
 const router = express.Router();
@@ -15,5 +16,8 @@ router.get(
   "/project/:projectId",
   getFolders
 );
+
+// DELETE FOLDER
+router.delete("/:id", deleteFolder);
 
 export default router;  
