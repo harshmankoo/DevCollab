@@ -8,7 +8,7 @@ import "./index.css";
 import ProjectPage from "./pages/ProjectPage";
 import DashboardLayout from "./Layouts/DashBoardLayout";
 import ProfilePage from "./pages/ProfilePage";
-import LandingPage from "./pages/Landing Page";
+import LandingPage from "./pages/LandingPage";
 import BackLog from "./pages/BackLogPage";
 import DirectMessages from "./pages/DirectMessagePage";
 import SnippetsPage from "./pages/SnippetsPage";

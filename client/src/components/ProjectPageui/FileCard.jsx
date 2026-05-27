@@ -42,6 +42,12 @@ export default function FileCard({ file, onClick }) {
           <span className="text-xs text-gray-400 truncate">
             {file.category || "General"}
           </span>
+
+          {file.relativePath && file.relativePath !== file.name && (
+            <span className="text-xs text-gray-400 truncate">
+              {file.relativePath}
+            </span>
+          )}
         </div>
       </div>
 

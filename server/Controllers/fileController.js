@@ -1,45 +1,52 @@
-import cloudinary from "../utils/cloudinary.js";
+// import cloudinary from "../utils/cloudinary.js";
+import cloudinary from "../config/cloudinary.js";
 import File from "../models/File.js";
-import streamifier from "streamifier";
 
-// Upload File
+// ==========================
+// UPLOAD FILE
+// ==========================
+
 export const uploadFile = async (req, res) => {
   try {
-    const streamUpload = () => {
-      return new Promise((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-          {
-            folder: "devcollab",
-          },
-          (error, result) => {
-            if (result) {
-              resolve(result);
-            } else {
-              reject(error);
-            }
-          }
-        );
+    console.log("REQ BODY:", req.body);
+    // console.log("api_KEY:", process.env.CLOUDINARY_API_KEY);
 
-        streamifier
-          .createReadStream(req.file.buffer)
-          .pipe(stream);
+    if (!req.file) {
+      return res.status(400).json({
+        message: "No file uploaded",
       });
-    };
+    }
 
-    const result = await streamUpload();
+    const result = await cloudinary.uploader.upload(
+      `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`,
+      {
+        resource_type: "auto",
+        folder: "devcollab",
+      }
+    );
 
-    const newFile = await File.create({
-      name: req.file.originalname,
+    const file = await File.create({
+      name:
+        req.body.name ||
+        req.file.originalname,
 
-      title: req.body.title || req.file.originalname,
+      title:
+        req.body.title ||
+        req.file.originalname,
 
-      description: req.body.description || "",
+      description:
+        req.body.description ||
+        "No description",
 
-      category: req.body.category || "General",
+      category:
+        req.body.category ||
+        "General",
 
-      tags: req.body.tags
-        ? JSON.parse(req.body.tags)
-        : [],
+      tags:
+        typeof req.body.tags ===
+        "string"
+          ? JSON.parse(req.body.tags)
+          : [],
 
       fileUrl: result.secure_url,
 
@@ -49,44 +56,66 @@ export const uploadFile = async (req, res) => {
 
       type: req.file.mimetype,
 
-      relativePath: req.body.relativePath || "",
+      relativePath:
+        req.body.relativePath || "",
 
       project: req.body.projectId,
 
-      folder: req.body.folderId || null,
-
-      uploadedBy: req.body.userId,
+      folder:
+        req.body.folderId || null,
     });
 
-    res.status(201).json(newFile);
+    res.status(201).json(file);
+  } catch (error) {
+    console.log(
+      "UPLOAD ERROR:",
+      error
+    );
+
+    res.status(500).json({
+      message: "Upload failed",
+      error: error.message,
+    });
+  }
+};
+
+// ==========================
+// GET FILES
+// ==========================
+
+export const getFiles = async (
+  req,
+  res
+) => {
+  try {
+    const files = await File.find({
+      project: req.params.projectId,
+    });
+
+    res.status(200).json(files);
   } catch (error) {
     console.log(error);
 
     res.status(500).json({
-      message: "File upload failed",
+      message:
+        "Failed to fetch files",
     });
   }
 };
 
-// Get Files
-export const getFiles = async (req, res) => {
-  try {
-    const files = await File.find({
-      project: req.params.projectId,
-    }).sort({ createdAt: -1 });
+// ==========================
+// DELETE FILE
+// ==========================
 
-    res.status(200).json(files);
-  } catch (error) {
-    res.status(500).json({
-      message: "Failed to fetch files",
-    });
-  }
-};
-
-// Delete File
-export const deleteFile = async (req, res) => {
+export const deleteFile = async (
+  req,
+  res
+) => {
   try {
-    const file = await File.findById(req.params.id);
+    const file =
+      await File.findById(
+        req.params.id
+      );
 
     if (!file) {
       return res.status(404).json({
@@ -94,14 +123,20 @@ export const deleteFile = async (req, res) => {
       });
     }
 
-    await cloudinary.uploader.destroy(file.publicId);
+    await cloudinary.uploader.destroy(
+      file.publicId
+    );
 
-    await file.deleteOne();
+    await File.findByIdAndDelete(
+      req.params.id
+    );
 
     res.status(200).json({
-      message: "File deleted successfully",
+      message: "File deleted",
     });
   } catch (error) {
+    console.log(error);
+
     res.status(500).json({
       message: "Delete failed",
     });
