@@ -17,17 +17,21 @@ export default function FileDetailsModal({
     useState("General");
 
   const [tags, setTags] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleSave = () => {
-    onSave({
-      title,
-      description,
-      category,
-      tags: tags
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter(Boolean),
-    });
+  const handleSave = async () => {
+    setIsSaving(true);
+
+    try {
+      await onSave({
+        title,
+        description,
+        category,
+        tags,
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -141,9 +145,10 @@ export default function FileDetailsModal({
 
             <button
               onClick={handleSave}
-              className="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 font-semibold"
+              disabled={isSaving}
+              className="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Save Details
+              {isSaving ? "Saving..." : "Save Details"}
             </button>
           </div>
         </div>

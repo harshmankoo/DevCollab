@@ -119,50 +119,48 @@ export default function ProjectPage() {
   // SAVE FILES
   // =========================
 
-  const saveFilesWithDetails = async (details) => {
-    try {
-      const uploadedFiles = [];
+ const saveFilesWithDetails = async (details) => {
+  console.log("PARENT SAVE TRIGGERED", details);
 
-      for (const file of pendingFiles) {
-        const formData = new FormData();
+  try {
+    const uploadedFiles = [];
 
-        formData.append("file", file);
+    const tags = Array.isArray(details.tags)
+      ? details.tags
+      : String(details.tags || "")
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter(Boolean);
 
-        formData.append("name", file.name);
+    for (const file of pendingFiles) {
+      const formData = new FormData();
 
-        formData.append("title", details.title || file.name);
+      formData.append("file", file);
+      formData.append("name", file.name);
+      formData.append("title", details.title || file.name);
+      formData.append(
+        "description",
+        details.description || "No description"
+      );
+      formData.append("category", details.category || "General");
+      formData.append("tags", JSON.stringify(tags));
+      formData.append("projectId", projectId);
+      formData.append("folderId", selectedFolder?._id || "");
+      formData.append("relativePath", file.webkitRelativePath || file.name);
 
-        formData.append("description", details.description || "No description");
+      const res = await api.post("/files/upload", formData);
 
-        formData.append("category", details.category || "General");
-
-        formData.append("tags", JSON.stringify(details.tags || []));
-
-        formData.append("projectId", projectId);
-
-        formData.append("folderId", selectedFolder?._id || "");
-
-        formData.append("relativePath", file.webkitRelativePath || file.name);
-
-        const res = await api.post(
-  "/files/upload",
-  formData
-);
-
-        uploadedFiles.push(res.data);
-      }
-
-      setFiles((prev) => [...prev, ...uploadedFiles]);
-
-      setPendingFiles([]);
-
-      setIsDetailsModalOpen(false);
-
-      fetchFiles();
-    } catch (error) {
-      console.log("Upload Error:", error.response?.data || error.message);
+      uploadedFiles.push(res.data);
     }
-  };
+
+    await fetchFiles();
+  } catch (error) {
+    console.log("Upload Error:", error.response?.data || error.message);
+  } finally {
+    setPendingFiles([]);
+    setIsDetailsModalOpen(false);
+  }
+};
 
   // =========================
   // FOLDER UPLOAD
