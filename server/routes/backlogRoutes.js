@@ -1,59 +1,36 @@
 import express from "express";
-import Task from "../models/Backlog.js";
+
+import {
+  createTask,
+  getAllTasks,
+  updateTask,
+  deleteTask,
+} from "../controllers/backlogController.js";
 
 const router = express.Router();
 
+// ======================
 // CREATE TASK
-router.post("/", async (req, res) => {
-  try {
-    const { taskTitle, subtasks } = req.body;
+// ======================
 
-    const newTask = await Task.create({
-      taskTitle,
-      subtasks,
-    });
+router.post("/", createTask);
 
-    res.status(201).json(newTask);
-  } catch (error) {
-    res.status(500).json({ message: "Error creating task", error });
-  }
-});
-
+// ======================
 // GET ALL TASKS
-router.get("/", async (req, res) => {
-  try {
-    const tasks = await Task.find().sort({ createdAt: -1 });
+// ======================
 
-    res.status(200).json(tasks);
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching tasks", error });
-  }
-});
+router.get("/", getAllTasks);
 
+// ======================
 // UPDATE TASK
-router.put("/:id", async (req, res) => {
-  try {
-    const updatedTask = await Task.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    );
+// ======================
 
-    res.status(200).json(updatedTask);
-  } catch (error) {
-    res.status(500).json({ message: "Error updating task", error });
-  }
-});
+router.put("/:id", updateTask);
 
+// ======================
 // DELETE TASK
-router.delete("/:id", async (req, res) => {
-  try {
-    await Task.findByIdAndDelete(req.params.id);
+// ======================
 
-    res.status(200).json({ message: "Task deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: "Error deleting task", error });
-  }
-});
+router.delete("/:id", deleteTask);
 
 export default router;

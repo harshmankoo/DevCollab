@@ -14,7 +14,7 @@ export function UploadArea({ onFilesUpload }) {
   return (
     <div
       {...getRootProps()}
-      className="w-full max-w-6xl min-h-40 py-10 bg-gray-900 border border-white/20 rounded-3xl flex justify-center items-center cursor-pointer hover:border-blue-500 transition"
+      className="w-full max-w-7xl min-h-40 py-10 bg-gray-900 border border-white/20 rounded-3xl flex justify-center items-center cursor-pointer hover:border-blue-500 transition"
     >
       <input {...getInputProps()} />
 
@@ -26,9 +26,9 @@ export function UploadArea({ onFilesUpload }) {
         </h2>
 
         <span className="text-xs text-gray-500 mt-2">
-          Upload source files, design tokens, or documentation.
+          After upload, add title, description, category, and tags.
           <br />
-          Supports PDF, ZIP, JPG, and Markdown files up to 50MB.
+          This helps other users understand the file.
         </span>
 
         <button
