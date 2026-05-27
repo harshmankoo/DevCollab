@@ -10,17 +10,26 @@ import {
 
 const router = express.Router();
 
-// Upload File
+// UPLOAD FILE
 router.post(
   "/upload",
   upload.single("file"),
+  (req, res, next) => {
+    console.log("UPLOAD ROUTE HIT");
+
+    console.log("BODY:", req.body);
+
+    console.log("FILE:", req.file?.originalname);
+
+    next();
+  },
   uploadFile
 );
 
-// Get Files
-router.get("/:projectId", getFiles);
+// GET FILES
+router.get("/project/:projectId", getFiles);
 
-// Delete File
+// DELETE FILE
 router.delete("/:id", deleteFile);
 
 export default router;

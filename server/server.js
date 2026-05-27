@@ -15,8 +15,10 @@
   import authRoutes from "./routes/authRoutes.js";
   import backlogRoutes from "./routes/backlogRoutes.js";
   import snippetRoutes from "./routes/snippetRoutes.js";
-  import uploadRoutes from "./routes/uploadRoutes.js";
   import fileRoutes from "./routes/fileRoutes.js";
+  
+  import folderRoutes from "./routes/folderRoutes.js";
+  import projectRoutes from "./routes/projectRoutes.js";
 
   dotenv.config();
 
@@ -62,9 +64,14 @@
 
   app.use("/api/snippets", snippetRoutes);
 
-  app.use("/api/uploads", uploadRoutes);
+  
+
 
   app.use("/api/files", fileRoutes);
+
+  app.use("/api/folders", folderRoutes);
+
+  app.use("/api/projects", projectRoutes);
 
   // ======================
   // Gemini AI Setup

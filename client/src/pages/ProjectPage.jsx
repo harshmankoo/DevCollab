@@ -2,147 +2,276 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { UploadArea } from "../components/ProjectPageui/UploadArea";
 import FileCard from "../components/ProjectPageui/FileCard";
 import FileDetailsModal from "../components/ProjectPageui/FileDetailsModal";
-import {
-  Folder,
-  ArrowLeft,
-  Plus,
-  X,
-  Trash2,
-  FolderUp,
-} from "lucide-react";
+
+import { Folder, ArrowLeft, Plus, X, Trash2, FolderUp } from "lucide-react";
+
+import api from "../api/axios";
 
 export default function ProjectPage() {
+  // =========================
+  // TEMP PROJECT ID
+  // =========================
+
+  const projectId = "6854c81f4a2b7d11e0ab1234";
+
+  // =========================
+  // STATES
+  // =========================
+
   const [files, setFiles] = useState([]);
   const [folders, setFolders] = useState([]);
+
   const [selectedFolder, setSelectedFolder] = useState(null);
+
   const [selectedFile, setSelectedFile] = useState(null);
+
   const [previewUrl, setPreviewUrl] = useState(null);
+
   const [fileContent, setFileContent] = useState("");
 
   const [pendingFiles, setPendingFiles] = useState([]);
+
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
-  // NEW STATES
   const [showFolderInput, setShowFolderInput] = useState(false);
+
   const [folderName, setFolderName] = useState("");
 
   const folderInputRef = useRef(null);
 
-  // UPDATED FUNCTION
-  const createFolder = () => {
-    if (!folderName.trim()) return;
+  // =========================
+  // FETCH FILES
+  // =========================
 
-    const newFolder = {
-      id: Date.now(),
-      name: folderName,
-      description: "No description added",
-      createdBy: "You",
-      createdAt: new Date().toLocaleDateString(),
-    };
+  const fetchFiles = async () => {
+    try {
+      const res = await api.get(`/files/project/${projectId}`);
 
-    setFolders((prev) => [...prev, newFolder]);
-
-    setFolderName("");
-    setShowFolderInput(false);
+      setFiles(res.data);
+    } catch (error) {
+      console.log("Fetch Files Error:", error.response?.data || error.message);
+    }
   };
 
+  // =========================
+  // FETCH FOLDERS
+  // =========================
+
+  const fetchFolders = async () => {
+    try {
+      const res = await api.get(`/folders/project/${projectId}`);
+
+      setFolders(res.data);
+    } catch (error) {
+      console.log("Fetch Folder Error:", error.response?.data || error.message);
+    }
+  };
+
+  // =========================
+  // INITIAL LOAD
+  // =========================
+
+  useEffect(() => {
+    fetchFiles();
+    fetchFolders();
+  }, []);
+
+  // =========================
+  // CREATE FOLDER
+  // =========================
+
+  const createFolder = async () => {
+    if (!folderName.trim()) return;
+
+    try {
+      const res = await api.post("/folders", {
+        name: folderName,
+        description: "No description",
+        projectId,
+      });
+
+      setFolders((prev) => [...prev, res.data]);
+
+      setFolderName("");
+
+      setShowFolderInput(false);
+    } catch (error) {
+      console.log(
+        "Create Folder Error:",
+        error.response?.data || error.message,
+      );
+    }
+  };
+
+  // =========================
+  // OPEN DETAILS MODAL
+  // =========================
+
   const handleFilesUpload = useCallback((uploadedFiles) => {
+    if (!uploadedFiles.length) return;
+
     setPendingFiles(uploadedFiles);
+
     setIsDetailsModalOpen(true);
   }, []);
 
-  const saveFilesWithDetails = (details) => {
-    const newFiles = pendingFiles.map((file) => ({
-      id: Date.now() + Math.random(),
-      name: file.name,
-      title: details.title || file.name,
-      description: details.description || "No description added",
-      category: details.category || "General",
-      tags: details.tags || [],
-      uploadedBy: "You",
-      uploadedAt: new Date().toLocaleDateString(),
-      size: file.size,
-      type: file.type,
-      file,
-      relativePath: file.webkitRelativePath || file.name,
-      folderId: selectedFolder ? selectedFolder.id : null,
-    }));
+  // =========================
+  // SAVE FILES
+  // =========================
 
-    setFiles((prev) => [...prev, ...newFiles]);
-    setPendingFiles([]);
-    setIsDetailsModalOpen(false);
+  const saveFilesWithDetails = async (details) => {
+    try {
+      const uploadedFiles = [];
+
+      for (const file of pendingFiles) {
+        const formData = new FormData();
+
+        formData.append("file", file);
+
+        formData.append("name", file.name);
+
+        formData.append("title", details.title || file.name);
+
+        formData.append("description", details.description || "No description");
+
+        formData.append("category", details.category || "General");
+
+        formData.append("tags", JSON.stringify(details.tags || []));
+
+        formData.append("projectId", projectId);
+
+        formData.append("folderId", selectedFolder?._id || "");
+
+        formData.append("relativePath", file.webkitRelativePath || file.name);
+
+        const res = await api.post(
+  "/files/upload",
+  formData
+);
+
+        uploadedFiles.push(res.data);
+      }
+
+      setFiles((prev) => [...prev, ...uploadedFiles]);
+
+      setPendingFiles([]);
+
+      setIsDetailsModalOpen(false);
+
+      fetchFiles();
+    } catch (error) {
+      console.log("Upload Error:", error.response?.data || error.message);
+    }
   };
+
+  // =========================
+  // FOLDER UPLOAD
+  // =========================
 
   const MAX_FOLDER_SIZE = 10 * 1024 * 1024;
 
-  const handleFolderUpload = (e) => {
+  const handleFolderUpload = async (e) => {
     const uploadedFiles = Array.from(e.target.files);
-    if (uploadedFiles.length === 0) return;
+
+    if (!uploadedFiles.length) return;
 
     const totalSize = uploadedFiles.reduce((acc, file) => acc + file.size, 0);
 
     if (totalSize > MAX_FOLDER_SIZE) {
-      alert("Folder size must not exceed 10 MB");
+      alert("Folder size must not exceed 10MB");
+
       e.target.value = "";
+
       return;
     }
 
-    const firstFilePath = uploadedFiles[0].webkitRelativePath;
-    const rootFolderName = firstFilePath.split("/")[0];
+    try {
+      let folderId = selectedFolder?._id;
 
-    let folderId;
+      // CREATE ROOT FOLDER
+      if (!selectedFolder) {
+        const firstFilePath = uploadedFiles[0].webkitRelativePath;
 
-    if (selectedFolder) {
-      folderId = selectedFolder.id;
-    } else {
-      folderId = Date.now();
+        const rootFolderName = firstFilePath.split("/")[0];
 
-      const newFolder = {
-        id: folderId,
-        name: rootFolderName,
-        description: "Uploaded folder",
-        createdBy: "You",
-        createdAt: new Date().toLocaleDateString(),
-      };
+        const folderRes = await api.post("/folders", {
+          name: rootFolderName,
+          description: "Uploaded Folder",
+          projectId,
+        });
 
-      setFolders((prev) => [...prev, newFolder]);
+        folderId = folderRes.data._id;
+
+        setFolders((prev) => [...prev, folderRes.data]);
+      }
+
+      // UPLOAD FILES
+      const newUploadedFiles = [];
+
+      for (const file of uploadedFiles) {
+        const formData = new FormData();
+
+        formData.append("file", file);
+
+        formData.append("name", file.name);
+
+        formData.append("title", file.name);
+
+        formData.append("description", "Uploaded from folder");
+
+        formData.append("category", "General");
+
+        formData.append("projectId", projectId);
+
+        formData.append("folderId", folderId);
+
+        formData.append("relativePath", file.webkitRelativePath);
+
+        const res = await api.post("/files/upload", formData);
+
+        newUploadedFiles.push(res.data);
+      }
+
+      await fetchFiles();
+
+      e.target.value = "";
+    } catch (error) {
+      console.log(
+        "Folder Upload Error:",
+        error.response?.data || error.message,
+      );
     }
-
-    const newFiles = uploadedFiles.map((file) => ({
-      id: Date.now() + Math.random(),
-      name: file.name,
-      title: file.name,
-      description: "Uploaded from folder",
-      category: "General",
-      tags: [],
-      uploadedBy: "You",
-      uploadedAt: new Date().toLocaleDateString(),
-      size: file.size,
-      type: file.type,
-      file,
-      relativePath: file.webkitRelativePath,
-      folderId,
-    }));
-
-    setFiles((prev) => [...prev, ...newFiles]);
-    e.target.value = "";
   };
 
-  const handleDeleteFile = (fileId) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this file?"
-    );
+  // =========================
+  // DELETE FILE
+  // =========================
+
+  const handleDeleteFile = async (fileId) => {
+    const confirmDelete = window.confirm("Delete this file?");
 
     if (!confirmDelete) return;
 
-    setFiles((prev) => prev.filter((file) => file.id !== fileId));
+    try {
+      await api.delete(`/files/${fileId}`);
 
-    if (selectedFile?.id === fileId) {
-      setSelectedFile(null);
-      setPreviewUrl(null);
-      setFileContent("");
+      setFiles((prev) => prev.filter((file) => file._id !== fileId));
+
+      if (selectedFile?._id === fileId) {
+        setSelectedFile(null);
+
+        setPreviewUrl(null);
+
+        setFileContent("");
+      }
+    } catch (error) {
+      console.log("Delete Error:", error.response?.data || error.message);
     }
   };
+
+  // =========================
+  // SIDEBAR EVENT
+  // =========================
 
   useEffect(() => {
     const handleSidebarFilesSelected = (event) => {
@@ -155,55 +284,64 @@ export default function ProjectPage() {
 
     window.addEventListener(
       "devcollab:sidebar-files-selected",
-      handleSidebarFilesSelected
+      handleSidebarFilesSelected,
     );
 
     return () => {
       window.removeEventListener(
         "devcollab:sidebar-files-selected",
-        handleSidebarFilesSelected
+        handleSidebarFilesSelected,
       );
     };
   }, [handleFilesUpload]);
 
+  // =========================
+  // FILTER FILES
+  // =========================
+
   const visibleFiles = files.filter((file) =>
-    selectedFolder ? file.folderId === selectedFolder.id : file.folderId === null
+    selectedFolder
+      ? String(file.folder) === String(selectedFolder._id)
+      : !file.folder,
   );
+
+  // =========================
+  // FILE PREVIEW
+  // =========================
 
   useEffect(() => {
     if (!selectedFile) return;
 
     setPreviewUrl(null);
+
     setFileContent("");
 
-    const url = URL.createObjectURL(selectedFile.file);
-    setPreviewUrl(url);
+    setPreviewUrl(selectedFile.fileUrl);
 
     const isTextFile =
       selectedFile.type?.includes("text") ||
       selectedFile.name?.endsWith(".js") ||
       selectedFile.name?.endsWith(".jsx") ||
+      selectedFile.name?.endsWith(".json") ||
       selectedFile.name?.endsWith(".txt") ||
-      selectedFile.name?.endsWith(".md") ||
-      selectedFile.name?.endsWith(".json");
+      selectedFile.name?.endsWith(".md");
 
-    if (isTextFile) {
-      const reader = new FileReader();
-
-      reader.onload = (e) => {
-        setFileContent(e.target.result);
-      };
-
-      reader.readAsText(selectedFile.file);
+    if (isTextFile && selectedFile.fileUrl) {
+      fetch(selectedFile.fileUrl)
+        .then((res) => res.text())
+        .then((text) => setFileContent(text))
+        .catch((err) => console.log(err));
     }
-
-    return () => {
-      URL.revokeObjectURL(url);
-    };
   }, [selectedFile]);
+
+  // =========================
+  // UI
+  // =========================
 
   return (
     <div className="w-full min-h-screen bg-[#0b0f17] p-8 text-white">
+      {/* HEADER */}
+
       <div className="mb-8">
         <p className="text-xs tracking-[0.3em] text-blue-400 font-bold">
           DEVCOLLAB / ASSETS
@@ -212,9 +350,11 @@ export default function ProjectPage() {
         <h1 className="text-4xl font-black mt-2">Assets & Resources</h1>
 
         <p className="text-sm text-gray-500 mt-2">
-          Manage folders, files, and live previews in one workspace.
+          Manage folders, files, and previews in one workspace.
         </p>
       </div>
+
+      {/* HIDDEN INPUT */}
 
       <input
         ref={folderInputRef}
@@ -226,15 +366,18 @@ export default function ProjectPage() {
         onChange={handleFolderUpload}
       />
 
+      {/* TOP BAR */}
+
       <div className="flex items-center justify-between mb-6 bg-[#111827] border border-white/10 rounded-2xl p-4">
         <div>
           {selectedFolder ? (
             <button
               onClick={() => {
                 setSelectedFolder(null);
+
                 setSelectedFile(null);
               }}
-              className="flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300"
+              className="flex items-center gap-2 text-sm text-blue-400"
             >
               <ArrowLeft size={16} />
               Back to Root
@@ -246,29 +389,23 @@ export default function ProjectPage() {
           <h2 className="text-xl font-bold mt-1">
             {selectedFolder ? selectedFolder.name : "Project Files"}
           </h2>
-
-          {selectedFolder?.description && (
-            <p className="text-xs text-gray-500 mt-1">
-              {selectedFolder.description}
-            </p>
-          )}
         </div>
 
         <div className="flex items-center gap-3">
           <button
             onClick={() => folderInputRef.current.click()}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-sm font-semibold transition"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500"
           >
             <FolderUp size={16} />
             Upload Folder
           </button>
 
           {!selectedFolder && (
-            <div className="flex items-center gap-2">
+            <>
               {!showFolderInput ? (
                 <button
                   onClick={() => setShowFolderInput(true)}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-semibold transition"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500"
                 >
                   <Plus size={16} />
                   New Folder
@@ -285,13 +422,12 @@ export default function ProjectPage() {
                         createFolder();
                       }
                     }}
-                    className="bg-transparent outline-none text-sm px-2 text-white placeholder:text-gray-500"
-                    autoFocus
+                    className="bg-transparent outline-none text-sm px-2"
                   />
 
                   <button
                     onClick={createFolder}
-                    className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold"
+                    className="px-3 py-1 rounded-lg bg-blue-600"
                   >
                     Create
                   </button>
@@ -299,68 +435,73 @@ export default function ProjectPage() {
                   <button
                     onClick={() => {
                       setShowFolderInput(false);
+
                       setFolderName("");
                     }}
-                    className="px-3 py-1 rounded-lg bg-red-500/20 hover:bg-red-500 text-xs font-semibold text-red-300 hover:text-white transition"
+                    className="px-3 py-1 rounded-lg bg-red-500"
                   >
                     Cancel
                   </button>
                 </div>
               )}
-            </div>
+            </>
           )}
         </div>
       </div>
+
+      {/* UPLOAD AREA */}
 
       <div className="mb-8">
         <UploadArea onFilesUpload={handleFilesUpload} />
       </div>
 
+      {/* MAIN GRID */}
+
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {/* LEFT */}
+
         <div className="xl:col-span-2 space-y-8">
+          {/* FOLDERS */}
+
           {!selectedFolder && (
             <div>
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-bold tracking-[0.2em] text-gray-400">
+                <h2 className="text-sm tracking-[0.2em] text-gray-400 font-bold">
                   FOLDERS
                 </h2>
 
-                <span className="text-xs text-gray-600">
+                <span className="text-xs text-gray-500">
                   {folders.length} folders
                 </span>
               </div>
 
               {folders.length === 0 ? (
                 <div className="bg-[#111827] border border-white/10 rounded-2xl p-10 text-center text-gray-500">
-                  No folders created yet
+                  No folders yet
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {folders.map((folder) => (
                     <div
-                      key={folder.id}
+                      key={folder._id}
                       onClick={() => {
                         setSelectedFolder(folder);
+
                         setSelectedFile(null);
                       }}
-                      className="group cursor-pointer bg-gradient-to-br from-[#151a23] to-[#0d1117] border border-white/10 rounded-2xl p-5 hover:border-blue-500/50 hover:-translate-y-1 shadow-xl transition-all duration-300"
+                      className="cursor-pointer bg-[#111827] border border-white/10 rounded-2xl p-5 hover:border-blue-500 transition"
                     >
-                      <div className="h-12 w-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-4">
-                        <Folder className="text-blue-400" size={28} />
+                      <div className="h-12 w-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4">
+                        <Folder className="text-blue-400" size={26} />
                       </div>
 
-                      <h3 className="font-bold text-gray-100 truncate">
-                        {folder.name}
-                      </h3>
-
-                      <p className="text-xs text-gray-500 mt-1 line-clamp-2">
-                        {folder.description}
-                      </p>
-
-                      <p className="text-xs text-gray-500 mt-2">
+                      <h3 className="font-bold truncate">{folder.name}</h3>
+                      <p className="text-xs text-gray-500 mt-1">
                         {
-                          files.filter((file) => file.folderId === folder.id)
-                            .length
+                          files.filter(
+                            (file) =>
+                              String(file.folder) === String(folder._id),
+                          ).length
                         }{" "}
                         files
                       </p>
@@ -371,43 +512,37 @@ export default function ProjectPage() {
             </div>
           )}
 
+          {/* FILES */}
+
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-bold tracking-[0.2em] text-gray-400">
-                {selectedFolder ? "FILES INSIDE FOLDER" : "ROOT FILES"}
+              <h2 className="text-sm tracking-[0.2em] text-gray-400 font-bold">
+                FILES
               </h2>
 
-              <span className="text-xs text-gray-600">
+              <span className="text-xs text-gray-500">
                 {visibleFiles.length} files
               </span>
             </div>
 
             {visibleFiles.length === 0 ? (
               <div className="bg-[#111827] border border-white/10 rounded-2xl p-10 text-center">
-                <p className="text-gray-500 text-sm">No files uploaded here</p>
-                <p className="text-gray-700 text-xs mt-1">
-                  Upload files or folders using the buttons above
-                </p>
+                <p className="text-gray-500">No files uploaded</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {visibleFiles.map((file) => (
-                  <div key={file.id} className="relative group">
+                  <div key={file._id} className="relative group">
                     <FileCard
                       file={file}
                       onClick={() => setSelectedFile(file)}
                     />
 
-                    {file.relativePath && (
-                      <p className="text-[11px] text-gray-500 mt-1 truncate px-2">
-                        {file.relativePath}
-                      </p>
-                    )}
-
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleDeleteFile(file.id);
+
+                        handleDeleteFile(file._id);
                       }}
                       className="absolute top-3 right-3 h-9 w-9 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-red-500 hover:text-white transition"
                     >
@@ -420,163 +555,72 @@ export default function ProjectPage() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-[#151a23] to-[#0d1117] border border-white/10 rounded-3xl p-5 text-white min-h-[560px] xl:sticky xl:top-6">
+        {/* PREVIEW */}
+
+        <div className="bg-[#111827] border border-white/10 rounded-3xl p-5">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-sm font-bold tracking-[0.2em] text-gray-400">
+            <h2 className="text-sm tracking-[0.2em] text-gray-400 font-bold">
               PREVIEW
             </h2>
 
             {selectedFile && (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => handleDeleteFile(selectedFile.id)}
-                  className="h-8 w-8 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 hover:text-white hover:bg-red-500 transition"
-                >
-                  <Trash2 size={15} />
-                </button>
-
-                <button
-                  onClick={() => setSelectedFile(null)}
-                  className="h-8 w-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white transition"
-                >
-                  <X size={15} />
-                </button>
-              </div>
+              <button
+                onClick={() => setSelectedFile(null)}
+                className="h-8 w-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center"
+              >
+                <X size={15} />
+              </button>
             )}
           </div>
 
           {!selectedFile ? (
-            <div className="h-[460px] flex flex-col items-center justify-center text-center">
-              <div className="h-16 w-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-4">
-                <Folder className="text-gray-700" size={30} />
-              </div>
-
-              <p className="text-gray-500 text-sm font-medium">
-                No file selected
-              </p>
-
-              <p className="text-gray-700 text-xs mt-1">
-                Click any file to preview here
-              </p>
+            <div className="h-[500px] flex items-center justify-center text-gray-500">
+              No file selected
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="bg-black/35 border border-white/10 rounded-2xl p-4">
-                <h3 className="text-white font-bold text-sm truncate mb-3">
-                  {selectedFile.title || selectedFile.name}
-                </h3>
+              <div className="bg-black/30 border border-white/10 rounded-2xl p-4">
+                <h3 className="font-bold mb-2">{selectedFile.title}</h3>
 
-                <p className="text-xs text-gray-400 mb-4">
+                <p className="text-xs text-gray-400">
                   {selectedFile.description}
                 </p>
-
-                <div className="space-y-2 text-xs">
-                  <p className="flex justify-between gap-4">
-                    <span className="text-gray-500">Original Name</span>
-                    <span className="text-gray-300 truncate">
-                      {selectedFile.name}
-                    </span>
-                  </p>
-
-                  <p className="flex justify-between gap-4">
-                    <span className="text-gray-500">Category</span>
-                    <span className="text-gray-300">
-                      {selectedFile.category}
-                    </span>
-                  </p>
-
-                  <p className="flex justify-between gap-4">
-                    <span className="text-gray-500">Uploaded By</span>
-                    <span className="text-gray-300">
-                      {selectedFile.uploadedBy}
-                    </span>
-                  </p>
-
-                  <p className="flex justify-between gap-4">
-                    <span className="text-gray-500">Date</span>
-                    <span className="text-gray-300">
-                      {selectedFile.uploadedAt}
-                    </span>
-                  </p>
-
-                  <p className="flex justify-between gap-4">
-                    <span className="text-gray-500">Type</span>
-                    <span className="text-gray-300 truncate">
-                      {selectedFile.type || "Unknown"}
-                    </span>
-                  </p>
-
-                  <p className="flex justify-between">
-                    <span className="text-gray-500">Size</span>
-                    <span className="text-gray-300">
-                      {(selectedFile.size / 1024).toFixed(1)} KB
-                    </span>
-                  </p>
-                </div>
-
-                {selectedFile.tags?.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-4">
-                    {selectedFile.tags.map((tag, index) => (
-                      <span
-                        key={index}
-                        className="text-[11px] px-2 py-1 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/20"
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
               </div>
 
-              <div className="bg-black/40 border border-white/10 rounded-2xl overflow-hidden min-h-[340px]">
+              <div className="bg-black/30 border border-white/10 rounded-2xl overflow-hidden min-h-[350px]">
                 {selectedFile.type?.includes("image") && (
-                  <div className="p-4 h-[340px] flex items-center justify-center">
-                    <img
-                      src={previewUrl}
-                      alt={selectedFile.name}
-                      className="max-h-full w-full object-contain rounded-xl"
-                    />
-                  </div>
+                  <img
+                    src={previewUrl}
+                    alt={selectedFile.name}
+                    className="w-full h-[350px] object-contain"
+                  />
                 )}
 
                 {selectedFile.type?.includes("pdf") && (
                   <iframe
                     src={previewUrl}
                     title={selectedFile.name}
-                    className="w-full h-[420px] bg-white"
+                    className="w-full h-[420px]"
                   />
                 )}
 
                 {(selectedFile.type?.includes("text") ||
                   selectedFile.name?.endsWith(".js") ||
                   selectedFile.name?.endsWith(".jsx") ||
+                  selectedFile.name?.endsWith(".json") ||
                   selectedFile.name?.endsWith(".txt") ||
-                  selectedFile.name?.endsWith(".md") ||
-                  selectedFile.name?.endsWith(".json")) && (
-                  <pre className="h-[420px] overflow-auto p-4 text-xs text-green-300 font-mono whitespace-pre-wrap break-words">
+                  selectedFile.name?.endsWith(".md")) && (
+                  <pre className="h-[420px] overflow-auto p-4 text-xs text-green-300 whitespace-pre-wrap">
                     {fileContent || "Loading..."}
                   </pre>
                 )}
-
-                {!selectedFile.type?.includes("image") &&
-                  !selectedFile.type?.includes("pdf") &&
-                  !selectedFile.type?.includes("text") &&
-                  !selectedFile.name?.endsWith(".js") &&
-                  !selectedFile.name?.endsWith(".jsx") &&
-                  !selectedFile.name?.endsWith(".txt") &&
-                  !selectedFile.name?.endsWith(".md") &&
-                  !selectedFile.name?.endsWith(".json") && (
-                    <div className="h-[340px] flex items-center justify-center text-center p-6">
-                      <p className="text-gray-500 text-sm">
-                        Preview not available for this file type
-                      </p>
-                    </div>
-                  )}
               </div>
             </div>
           )}
         </div>
       </div>
+
+      {/* MODAL */}
 
       {isDetailsModalOpen && (
         <FileDetailsModal
@@ -584,6 +628,7 @@ export default function ProjectPage() {
           onSave={saveFilesWithDetails}
           onClose={() => {
             setPendingFiles([]);
+
             setIsDetailsModalOpen(false);
           }}
         />
