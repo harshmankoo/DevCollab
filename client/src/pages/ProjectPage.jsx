@@ -5,7 +5,7 @@ import FileDetailsModal from "../components/ProjectPageui/FileDetailsModal";
 
 import { Folder, ArrowLeft, Plus, X, Trash2, FolderUp } from "lucide-react";
 
-import api from "../api/axios";
+import axiosInstance from "../api/axios"; 
 
 export default function ProjectPage() {
   // =========================
