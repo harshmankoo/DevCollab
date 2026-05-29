@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 
 import axiosInstance from "../api/axios";
-
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,6 +20,13 @@ const loginSchema = z.object({
 
 function Login() {
   const navigate = useNavigate();
+  const [status, setStatus] = useState(null);
+
+  useEffect(() => {
+    if (!status) return;
+    const t = setTimeout(() => setStatus(null), 4000);
+    return () => clearTimeout(t);
+  }, [status]);
 
   const form = useForm({
     resolver: zodResolver(loginSchema),
@@ -45,14 +52,17 @@ function Login() {
 
       console.log(response.data);
 
-      alert("Login Success");
+      setStatus({ type: "success", text: "Login Success" });
 
-      // REDIRECT
-      navigate("/dashboard");
+      // small delay so user sees message
+      setTimeout(() => navigate("/dashboard"), 700);
     } catch (error) {
       console.log(error);
 
-      alert(error.response?.data?.message || "Something went wrong");
+      setStatus({
+        type: "error",
+        text: error.response?.data?.message || "Something went wrong",
+      });
     }
   };
 
@@ -75,6 +85,18 @@ function Login() {
         </div>
 
         {/* FORM */}
+
+        {status && (
+          <div
+            className={`w-full max-w-sm mb-4 p-3 rounded-lg text-sm border ${
+              status.type === "success"
+                ? "bg-emerald-700/20 border-emerald-500 text-emerald-200"
+                : "bg-red-700/20 border-red-500 text-red-200"
+            }`}
+          >
+            {status.text}
+          </div>
+        )}
 
         <form
           onSubmit={form.handleSubmit(onSubmit)}

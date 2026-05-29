@@ -111,6 +111,8 @@ app.use("/api/folders", folderRoutes);
 
 app.use("/api/projects", projectRoutes);
 
+app.use(cookieParser());
+
 // ======================
 // GEMINI AI SETUP
 // ======================

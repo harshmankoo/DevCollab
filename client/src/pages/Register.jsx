@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import axios from "axios";
 
 import { z } from "zod";
@@ -27,6 +28,14 @@ const registerSchema = z
   });
 
 function Register() {
+  const navigate = useNavigate();
+  const [status, setStatus] = useState(null);
+
+  useEffect(() => {
+    if (!status) return;
+    const t = setTimeout(() => setStatus(null), 4000);
+    return () => clearTimeout(t);
+  }, [status]);
   const form = useForm({
     resolver: zodResolver(registerSchema),
 
@@ -62,11 +71,16 @@ function Register() {
 
       console.log(response.data);
 
-      alert("User Registered Successfully");
+      setStatus({ type: "success", text: "User Registered Successfully" });
+
+      setTimeout(() => navigate("/login"), 700);
     } catch (error) {
       console.log(error);
 
-      alert(error.response?.data?.message || "Something went wrong");
+      setStatus({
+        type: "error",
+        text: error.response?.data?.message || "Something went wrong",
+      });
     }
   };
 
@@ -83,6 +97,18 @@ function Register() {
           </p>
         </div>
       </div>
+
+      {status && (
+        <div
+          className={`w-full max-w-md mb-4 p-3 rounded-lg text-sm border ${
+            status.type === "success"
+              ? "bg-emerald-700/20 border-emerald-500 text-emerald-200"
+              : "bg-red-700/20 border-red-500 text-red-200"
+          }`}
+        >
+          {status.text}
+        </div>
+      )}
 
       <form
         onSubmit={form.handleSubmit(onSubmit)}

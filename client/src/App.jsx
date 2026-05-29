@@ -7,6 +7,7 @@ import "./index.css";
 
 import ProjectPage from "./pages/ProjectPage";
 import DashboardLayout from "./Layouts/DashBoardLayout";
+import ProtectedRoute from "./components/ProtectedRoute";
 import ProfilePage from "./pages/ProfilePage";
 import LandingPage from "./pages/LandingPage";
 import BackLog from "./pages/BackLogPage";
@@ -24,7 +25,7 @@ function App() {
         <Route path="/register" element={<Register />} />
 
         {/* Dashboard pages */}
-        <Route element={<DashboardLayout />}>
+        <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/projects" element={<ProjectPage />} />
           <Route path="/profile" element={<ProfilePage />} />
