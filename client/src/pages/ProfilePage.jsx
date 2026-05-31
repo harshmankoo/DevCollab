@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import axiosInstance from "../api/axios";
 import {
   Briefcase,
   Camera,
@@ -40,8 +41,8 @@ function getStoredItemCount(key) {
 }
 
 export default function ProfilePage() {
-  const [profileData, setProfileData] = useState(defaultData);
-  const [draft, setDraft] = useState(defaultData);
+  const [profileData, setProfileData] = useState(null);
+  const [draft, setDraft] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [avatarSrc, setAvatarSrc] = useState(null);
   const [avatarDraft, setAvatarDraft] = useState(null);
@@ -50,6 +51,39 @@ export default function ProfilePage() {
     activeProjects: 0,
   });
   const fileRef = useRef();
+
+
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  const fetchProfile = async () => {
+    try {
+      const res = await axiosInstance.get("/profile");
+
+      const user = res.data;
+
+      setProfileData({
+        name: user.name || "",
+        role: user.role || "",
+        bio: user.bio || "",
+        skills: user.skills?.join(", ") || "",
+        avatar: user.avatar || "",
+      });
+
+      setDraft({
+        name: user.name || "",
+        role: user.role || "",
+        bio: user.bio || "",
+        skills: user.skills?.join(", ") || "",
+        avatar: user.avatar || "",
+      });
+
+      setAvatarSrc(user.avatar || "");
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   useEffect(() => {
     setStats({
@@ -64,15 +98,63 @@ export default function ProfilePage() {
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
+
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    setAvatarDraft(url);
+
+    setAvatarDraft(file);
+
+    setAvatarSrc(URL.createObjectURL(file));
   };
 
-  const handleSave = () => {
-    setProfileData(draft);
-    if (avatarDraft) setAvatarSrc(avatarDraft);
-    setIsEditing(false);
+  const handleSave = async () => {
+    try {
+      const formData = new FormData();
+
+      formData.append("name", draft.name);
+      formData.append("role", draft.role);
+      formData.append("bio", draft.bio);
+
+      formData.append(
+        "skills",
+        JSON.stringify(
+          draft.skills
+            .split(",")
+            .map((skill) => skill.trim())
+            .filter(Boolean)
+        )
+      );
+
+      if (avatarDraft instanceof File) {
+        formData.append("avatar", avatarDraft);
+      }
+
+      const res = await axiosInstance.put(
+        "/profile",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      const user = res.data.user;
+
+      setProfileData({
+        name: user.name,
+        role: user.role,
+        bio: user.bio,
+        skills: user.skills.join(", "),
+        avatar: user.avatar,
+      });
+
+      setAvatarSrc(user.avatar);
+
+      setIsEditing(false);
+
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const handleCancel = () => {
@@ -87,11 +169,23 @@ export default function ProfilePage() {
     setIsEditing(true);
   };
 
-  const skills = profileData.skills
-    .split(",")
-    .map((skill) => skill.trim())
-    .filter(Boolean);
-  const currentAvatar = isEditing ? avatarDraft || avatarSrc : avatarSrc;
+  const skills =
+    profileData?.skills
+      ?.split(",")
+      .map((skill) => skill.trim())
+      .filter(Boolean) || [];
+
+  const currentAvatar =
+    avatarSrc ||
+    profileData?.avatar;
+
+  if (!profileData || !draft) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-white">
+        Loading Profile...
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-950 p-6 text-white lg:p-8">
@@ -310,7 +404,7 @@ export default function ProfilePage() {
                       {profileData.name}
                     </h2>
                     <p className="mt-1 text-sm font-medium tracking-[3px] text-blue-400/80">
-                      {profileData.role.toUpperCase()}
+                      {profileData.role?.toUpperCase() || "NO ROLE"}
                     </p>
                   </div>
 

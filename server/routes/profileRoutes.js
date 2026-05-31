@@ -1,0 +1,21 @@
+import express from "express";
+import protect from "../middleware/authMiddleware.js";
+import upload from "../middleware/uploadMiddleware.js";
+
+import {
+    getProfile,
+    updateProfile,
+} from "../Controllers/profileController.js";
+
+const router = express.Router();
+
+router.get("/", protect, getProfile);
+
+router.put(
+    "/",
+    protect,
+    upload.single("avatar"),
+    updateProfile
+);
+
+export default router;

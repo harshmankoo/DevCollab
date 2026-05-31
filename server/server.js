@@ -27,7 +27,8 @@ import snippetRoutes from "./routes/snippetRoutes.js";
 import fileRoutes from "./routes/fileRoutes.js";
 import folderRoutes from "./routes/folderRoutes.js";
 import projectRoutes from "./routes/projectRoutes.js";
-
+import profileRoutes from "./routes/profileRoutes.js";
+console.log("PROFILE ROUTES:", profileRoutes);
 // ======================
 // ENV CONFIG
 // ======================
@@ -111,6 +112,8 @@ app.use("/api/folders", folderRoutes);
 
 app.use("/api/projects", projectRoutes);
 
+app.use("/api/profile", profileRoutes);
+
 app.use(cookieParser());
 
 // ======================
@@ -129,6 +132,13 @@ app.get("/", (req, res) => {
   res.send("🚀 Server is running");
 });
 
+
+app.get("/api/profile-test", (req, res) => {
+  res.json({
+    success: true,
+    message: "Profile route works",
+  });
+});
 // ======================
 // AI ROUTE
 // ======================
@@ -136,7 +146,7 @@ app.get("/", (req, res) => {
 app.post("/api/ai/test", async (req, res) => {
   try {
     console.log("🤖 AI Prompt:", req.body);
-    const { prompt } = req.body; 
+    const { prompt } = req.body;
     res.status(200).json({
       promt: prompt,
       answer: "This is a dummy response. Replace with actual AI logic.",

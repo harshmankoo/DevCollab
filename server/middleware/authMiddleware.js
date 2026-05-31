@@ -1,8 +1,13 @@
 import jwt from "jsonwebtoken";
+import User from "../models/User.js";
 
-const protect = (req, res, next) => {
+const protect = async (req, res, next) => {
+
+  console.log("🔥 AUTH MIDDLEWARE HIT");
 
   const token = req.cookies.token;
+
+  console.log("🍪 TOKEN:", token);
 
   if (!token) {
     return res.status(401).json({
@@ -17,11 +22,26 @@ const protect = (req, res, next) => {
       process.env.JWT_SECRET
     );
 
-    req.user = decoded;
+    console.log("✅ DECODED:", decoded);
+
+    const user = await User.findById(decoded.id)
+      .select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    console.log("👤 USER:", user.email);
+
+    req.user = user;
 
     next();
 
   } catch (error) {
+
+    console.log("❌ JWT ERROR:", error.message);
 
     return res.status(401).json({
       message: "Invalid Token",
