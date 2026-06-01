@@ -5,7 +5,7 @@ import upload from "../middleware/uploadMiddleware.js";
 import {
     getProfile,
     updateProfile,
-} from "../Controllers/profileController.js";
+} from "../controllers/profileController.js";
 
 const router = express.Router();
 

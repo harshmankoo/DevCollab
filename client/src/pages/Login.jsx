@@ -30,7 +30,6 @@ function Login() {
 
   const form = useForm({
     resolver: zodResolver(loginSchema),
-
     defaultValues: {
       email: "",
       password: "",
@@ -50,15 +49,14 @@ function Login() {
         password: data.password,
       });
 
-      console.log(response.data);
+      localStorage.setItem("user", JSON.stringify(response.data.user));
+      localStorage.setItem("token", response.data.token);
 
       setStatus({ type: "success", text: "Login Success" });
 
-      // small delay so user sees message
       setTimeout(() => navigate("/dashboard"), 700);
-    } catch (error) {
-      console.log(error);
 
+    } catch (error) {
       setStatus({
         type: "error",
         text: error.response?.data?.message || "Something went wrong",
@@ -69,9 +67,8 @@ function Login() {
   return (
     <>
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-black to-slate-950 text-white flex flex-col items-center justify-center px-4">
-        
-        {/* LOGO */}
 
+        {/* LOGO */}
         <div className="flex items-center gap-4 mb-8">
           <div className="h-12 w-[2px] bg-blue-500"></div>
 
@@ -84,34 +81,31 @@ function Login() {
           </div>
         </div>
 
-        {/* FORM */}
-
+        {/* STATUS */}
         {status && (
           <div
-            className={`w-full max-w-sm mb-4 p-3 rounded-lg text-sm border ${
-              status.type === "success"
-                ? "bg-emerald-700/20 border-emerald-500 text-emerald-200"
-                : "bg-red-700/20 border-red-500 text-red-200"
-            }`}
+            className={`w-full max-w-sm mb-4 p-3 rounded-lg text-sm border ${status.type === "success"
+              ? "bg-emerald-700/20 border-emerald-500 text-emerald-200"
+              : "bg-red-700/20 border-red-500 text-red-200"
+              }`}
           >
             {status.text}
           </div>
         )}
 
+        {/* FORM */}
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="w-full max-w-sm bg-white/10 backdrop-blur-xl border border-white/10 rounded-2xl p-6 shadow-2xl"
         >
           <div className="mb-4">
             <h2 className="text-md font-bold">Welcome Back</h2>
-
             <h4 className="text-gray-400 text-sm">
               Enter your Credentials to access the workspace.
             </h4>
           </div>
 
           {/* EMAIL */}
-
           <div className="mb-3">
             <label className="block text-xs tracking-widest text-gray-400 mb-2">
               EMAIL ADDRESS
@@ -132,7 +126,6 @@ function Login() {
           </div>
 
           {/* PASSWORD */}
-
           <div className="mb-3">
             <div className="flex justify-between mb-2">
               <label className="text-xs tracking-widest text-gray-400">
@@ -159,13 +152,11 @@ function Login() {
           </div>
 
           {/* BUTTON */}
-
           <button className="w-full mt-4 p-2.5 rounded-lg bg-blue-400 font-semibold hover:opacity-90 transition text-black">
             Login to Dashboard
           </button>
 
           {/* REGISTER */}
-
           <div className="text-center mt-6 text-sm text-gray-400">
             New to the Platform?
 
@@ -179,12 +170,9 @@ function Login() {
         </form>
 
         {/* FOOTER */}
-
         <div className="mt-3 flex justify-between text-xs text-gray-500 w-full max-w-md">
           <span>ALL SYSTEMS OPERATIONAL</span>
-
           <span>V1.0.4 STABLE</span>
-
           <span>@ 2026 DEVCOLLAB INC.</span>
         </div>
       </div>

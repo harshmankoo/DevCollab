@@ -5,7 +5,7 @@ import generateToken from "../utils/generateToken.js";
 
 // REGISTER
 export const registerUser = async (req, res) => {
-    console.log("Registering user with data:", req.body); // Debug log
+  console.log("Registering user with data:", req.body); // Debug log
   try {
     const { name, email, password } = req.body;
 
@@ -25,7 +25,7 @@ export const registerUser = async (req, res) => {
 
     // CREATE USER
     const user = await User.create({
-     name,
+      name,
       email,
       password: hashedPassword,
     });
@@ -37,17 +37,17 @@ export const registerUser = async (req, res) => {
     res.cookie("token", token, {
       httpOnly: true,
       secure: false, // true in production
-      sameSite: "strict",
+      sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     res.status(201).json({
       message: "User Registered",
       user: {
-        id: user._id,
+        _id: user._id,
         name: user.name,
         email: user.email,
-      },
+      }
     });
   } catch (error) {
     res.status(500).json({
@@ -86,18 +86,18 @@ export const loginUser = async (req, res) => {
     // COOKIE
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false,
-      sameSite: "strict",
+      secure: false, // set true only in production (HTTPS)
+      sameSite: "lax", // IMPORTANT
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     res.status(200).json({
       message: "Login Success",
       user: {
-        id: user._id,
+        _id: user._id,
         name: user.name,
         email: user.email,
-      },
+      }
     });
   } catch (error) {
     res.status(500).json({

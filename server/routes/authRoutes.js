@@ -13,12 +13,19 @@ router.post("/register", registerUser);
 
 router.post("/login", loginUser);
 
-router.get("/check", protect, (req, res) => {
+router.get("/check", (req, res) => {
+  const token = req.cookies.token;
 
-  res.status(200).json({
-    message: "Authorized",
-  });
+  if (!token) {
+    return res.status(401).json({ user: null });
+  }
 
+  try {
+    const user = jwt.verify(token, process.env.JWT_SECRET);
+    res.json({ user });
+  } catch (err) {
+    res.status(401).json({ user: null });
+  }
 });
 
 router.post("/logout", logoutUser);

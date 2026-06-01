@@ -7,7 +7,8 @@ const protect = async (req, res, next) => {
 
   const token = req.cookies.token;
 
-  console.log("🍪 TOKEN:", token);
+  console.log("🔥 AUTH HIT");
+  console.log("🍪 COOKIE TOKEN:", req.cookies.token);
 
   if (!token) {
     return res.status(401).json({
