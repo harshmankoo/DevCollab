@@ -27,6 +27,7 @@ function Dashboard() {
       setMessages((prev) => [
         ...prev,
         {
+          _id: `dash-${Date.now()}-${prev.length}`,
           question: currentQuestion,
           answer: data.answer || "No answer received",
         },
@@ -37,6 +38,7 @@ function Dashboard() {
       setMessages((prev) => [
         ...prev,
         {
+          _id: `dash-${Date.now()}-${prev.length}`,
           question: currentQuestion,
           answer: "Backend not reachable",
         },
@@ -109,7 +111,7 @@ function Dashboard() {
       <div className="mt-8 space-y-5 max-w-3xl mx-auto">
         {messages.map((item, index) => (
           <div
-            key={index}
+            key={item._id || index}
             className="bg-white/5 border border-white/10 p-5 rounded-2xl text-left"
           >
             <div className="mb-4">

@@ -200,12 +200,12 @@ app.get("/api/messages/:user1/:user2", async (req, res) => {
     const messages = await Message.find({
       $or: [
         {
-          senderId: Number(user1),
-          receiverId: Number(user2),
+          senderId: user1,
+          receiverId: user2,
         },
         {
-          senderId: Number(user2),
-          receiverId: Number(user1),
+          senderId: user2,
+          receiverId: user1,
         },
       ],
     }).sort({ createdAt: 1 });
@@ -262,6 +262,7 @@ io.on("connection", (socket) => {
       });
 
       const messageData = {
+        _id: savedMessage._id,
         id: savedMessage._id,
         senderId: savedMessage.senderId,
         receiverId: savedMessage.receiverId,

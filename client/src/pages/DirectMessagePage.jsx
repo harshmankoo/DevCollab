@@ -82,10 +82,39 @@ export default function DirectMessages() {
           ? data.receiverId
           : data.senderId;
 
-      setMessagesByUser((prev) => ({
-        ...prev,
-        [partnerId]: [...(prev[partnerId] || []), data],
-      }));
+      setMessagesByUser((prev) => {
+        const list = prev[partnerId] || [];
+
+        // Check duplicate by database ID
+        const isDuplicate = list.some((m) => m._id && m._id === data._id);
+        if (isDuplicate) return prev;
+
+        // Check if there is a matching optimistic message to replace
+        const tempMsgIndex = list.findIndex(
+          (m) =>
+            m._id &&
+            m._id.startsWith("temp-") &&
+            m.senderId === data.senderId &&
+            m.receiverId === data.receiverId &&
+            m.message === data.message
+        );
+
+        let newList;
+        if (tempMsgIndex !== -1) {
+          newList = [...list];
+          newList[tempMsgIndex] = data;
+        } else {
+          newList = [...list, data];
+        }
+
+        // Sort chronologically
+        newList.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+        return {
+          ...prev,
+          [partnerId]: newList,
+        };
+      });
     });
 
     socket.on("get_online_users", (ids) => {
@@ -123,6 +152,7 @@ export default function DirectMessages() {
     };
 
     fetchMessages();
+    setInput(""); // Reset input when switching chats/personas
   }, [selectedUser?._id, currentUser?._id]);
 
   // =========================
@@ -132,26 +162,29 @@ export default function DirectMessages() {
     if (!selectedUser?._id) return;
     if (text.trim() === "" && !file) return;
 
+    const tempId = `temp-${Date.now()}`;
     const newMessage = {
-      id: Date.now(),
+      _id: tempId,
       senderId: currentUser._id,
       receiverId: selectedUser._id,
       message: text,
       fileName: file?.name || "",
       fileType: file?.type || "",
       imagePreview: previewUrl || "",
-      createdAt: new Date(),
+      createdAt: new Date().toISOString(),
     };
 
     socket.emit("send_message", newMessage);
 
-    setMessagesByUser((prev) => ({
-      ...prev,
-      [selectedUser._id]: [
-        ...(prev[selectedUser._id] || []),
-        newMessage,
-      ],
-    }));
+    setMessagesByUser((prev) => {
+      const list = prev[selectedUser._id] || [];
+      const newList = [...list, newMessage];
+      newList.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      return {
+        ...prev,
+        [selectedUser._id]: newList,
+      };
+    });
 
     setInput("");
   };
