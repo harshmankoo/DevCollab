@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 
 import axiosInstance from "../api/axios";
+import { useAuth } from "../context/AuthContext";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,6 +21,7 @@ const loginSchema = z.object({
 
 function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [status, setStatus] = useState(null);
 
   useEffect(() => {
@@ -49,8 +51,8 @@ function Login() {
         password: data.password,
       });
 
-      localStorage.setItem("user", JSON.stringify(response.data.user));
-      localStorage.setItem("token", response.data.token);
+      // Update global context state
+      login(response.data.user, response.data.token);
 
       setStatus({ type: "success", text: "Login Success" });
 

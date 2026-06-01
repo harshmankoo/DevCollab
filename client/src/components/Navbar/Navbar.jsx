@@ -2,10 +2,11 @@ import { Bell, Search } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useState } from "react";
 import ProfileDropDown from "./ProfileDropDown";
+import { useAuth } from "../../context/AuthContext";
 
 function Navbar() {
   const location = useLocation();
-  
+  const { user, loading } = useAuth();
   const [open, setOpen] = useState(false);
 
   const pageTitles = {
@@ -22,6 +23,7 @@ function Navbar() {
   };
 
   const currentTitle = pageTitles[location.pathname] || "Dashboard";
+  const firstLetter = (user?.name || "U").trim().charAt(0).toUpperCase();
 
   return (
     <div className="relative z-[9999] h-16 overflow-visible bg-black backdrop-blur-lg text-white flex items-center justify-between px-6 border-b border-white/10 shadow-sm">
@@ -50,22 +52,39 @@ function Navbar() {
         </div>
 
         <div className="relative z-[9999]">
-          <div
-            onClick={toggleMenu}
-            className="flex items-center gap-3 cursor-pointer hover:bg-white/5 px-3 py-1.5 rounded-xl transition duration-200"
-          >
-            <span className="text-sm text-gray-400 tracking-wide hidden sm:block">
-              HARSHDEEP SINGH
-            </span>
-
-            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center font-semibold text-sm shadow-md hover:scale-105 transition">
-              H
+          {loading ? (
+            /* LOADING SKELETON */
+            <div className="flex items-center gap-3 animate-pulse px-3 py-1.5">
+              <div className="h-4 w-28 bg-white/10 rounded hidden sm:block"></div>
+              <div className="h-8 w-8 rounded-full bg-white/10"></div>
             </div>
-          </div>
+          ) : (
+            /* USER AVATAR & NAME */
+            <div
+              onClick={toggleMenu}
+              className="flex items-center gap-3 cursor-pointer hover:bg-white/5 px-3 py-1.5 rounded-xl transition duration-200"
+            >
+              <span className="text-sm text-gray-300 font-medium tracking-wide hidden sm:block">
+                {user?.name || "DevCollab User"}
+              </span>
 
-          {open && (
+              {user?.avatar ? (
+                <img
+                  src={user.avatar}
+                  alt={user?.name || "avatar"}
+                  className="h-8 w-8 rounded-full object-cover shadow-md hover:scale-105 transition border border-white/10"
+                />
+              ) : (
+                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center font-bold text-sm shadow-md hover:scale-105 transition border border-blue-400/20">
+                  {firstLetter}
+                </div>
+              )}
+            </div>
+          )}
+
+          {open && !loading && (
             <div className="absolute right-0 top-full mt-2 z-[9999]">
-              <ProfileDropDown />
+              <ProfileDropDown closeMenu={() => setOpen(false)} />
             </div>
           )}
         </div>
