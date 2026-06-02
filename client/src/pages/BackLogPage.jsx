@@ -282,7 +282,7 @@ function BackLog() {
                 </p>
               </div>
             ) : (
-              filteredTasks.map((task) => {
+              filteredTasks.map((task, index) => {
                 const isMainCompleted = isTaskCompleted(task);
 
                 return (
@@ -310,6 +310,7 @@ function BackLog() {
                                 : "text-slate-100"
                             }`}
                           >
+                            <span className="mr-3 inline-block w-6 text-sm font-medium text-slate-500">{index + 1}.</span>
                             {task.taskTitle}
                           </h2>
 
