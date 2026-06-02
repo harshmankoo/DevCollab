@@ -14,6 +14,11 @@ const messageSchema = new mongoose.Schema(
     message: String,
     fileName: String,
     fileType: String,
+    workspaceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Workspace",
+      required: true,
+    },
   },
   { timestamps: true }
 );

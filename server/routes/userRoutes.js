@@ -17,6 +17,7 @@ router.get("/", protect, async (req, res) => {
   try {
     const users = await User.find({
       _id: { $ne: req.user._id }, // exclude current user
+      workspaceId: req.user.workspaceId, // only same workspace members
     }).select("-password");
 
     res.status(200).json(users);

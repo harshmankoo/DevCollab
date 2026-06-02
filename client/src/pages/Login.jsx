@@ -53,12 +53,19 @@ function Login() {
         password: data.password,
       });
 
+      const userData = response.data.user;
+
       // Update global context state
-      login(response.data.user, response.data.token);
+      login(userData, response.data.token);
 
       setStatus({ type: "success", text: "Login Success" });
 
-      setTimeout(() => navigate("/dashboard"), 700);
+      // Smart redirect: if user has no workspace, send them to workspace selection
+      if (!userData?.workspaceId) {
+        setTimeout(() => navigate("/workspace-selection"), 700);
+      } else {
+        setTimeout(() => navigate("/dashboard"), 700);
+      }
 
     } catch (error) {
       setStatus({

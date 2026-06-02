@@ -3,7 +3,10 @@ import Snippet from "../models/Snippet.js";
 // Create Snippet
 export const createSnippet = async (req, res) => {
   try {
-    const snippet = await Snippet.create(req.body);
+    const snippet = await Snippet.create({
+      ...req.body,
+      workspaceId: req.user.workspaceId,
+    });
 
     res.status(201).json(snippet);
   } catch (error) {
@@ -17,7 +20,7 @@ export const createSnippet = async (req, res) => {
 // Get All Snippets
 export const getAllSnippets = async (req, res) => {
   try {
-    const snippets = await Snippet.find();
+    const snippets = await Snippet.find({ workspaceId: req.user.workspaceId });
 
     res.status(200).json(snippets);
   } catch (error) {

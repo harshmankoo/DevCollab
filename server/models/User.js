@@ -43,6 +43,12 @@ const userSchema = new mongoose.Schema(
         type: String,
       },
     ],
+    
+    workspaceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Workspace",
+      default: null,
+    },
   },
   {
     timestamps: true,

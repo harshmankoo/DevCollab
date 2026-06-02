@@ -28,6 +28,7 @@ import fileRoutes from "./routes/fileRoutes.js";
 import folderRoutes from "./routes/folderRoutes.js";
 import projectRoutes from "./routes/projectRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
+import workspaceRoutes from "./routes/workspaceRoutes.js";
 console.log("PROFILE ROUTES:", profileRoutes);
 // ======================
 // ENV CONFIG
@@ -93,6 +94,9 @@ app.use(cors({
 // ROUTES
 // ======================
 
+import requireAuth from "./middleware/authMiddleware.js";
+import requireWorkspace from "./middleware/requireWorkspace.js";
+
 // AUTH ROUTES
 app.use("/api/auth", authRoutes);
 
@@ -100,17 +104,19 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 
 // OTHER ROUTES
-app.use("/api/backlog", backlogRoutes);
+app.use("/api/backlog", requireAuth, requireWorkspace, backlogRoutes);
 
-app.use("/api/snippets", snippetRoutes);
+app.use("/api/snippets", requireAuth, requireWorkspace, snippetRoutes);
 
-app.use("/api/files", fileRoutes);
+app.use("/api/files", requireAuth, requireWorkspace, fileRoutes);
 
-app.use("/api/folders", folderRoutes);
+app.use("/api/folders", requireAuth, requireWorkspace, folderRoutes);
 
-app.use("/api/projects", projectRoutes);
+app.use("/api/projects", requireAuth, requireWorkspace, projectRoutes);
 
 app.use("/api/profile", profileRoutes);
+
+app.use("/api/workspace", workspaceRoutes);
 
 app.use(cookieParser());
 
@@ -192,12 +198,13 @@ app.post("/api/ai/solve", async (req, res) => {
 // GET OLD MESSAGES
 // ======================
 
-app.get("/api/messages/:user1/:user2", async (req, res) => {
+app.get("/api/messages/:user1/:user2", requireAuth, requireWorkspace, async (req, res) => {
   try {
 
     const { user1, user2 } = req.params;
 
     const messages = await Message.find({
+      workspaceId: req.user.workspaceId,
       $or: [
         {
           senderId: user1,
@@ -253,12 +260,14 @@ io.on("connection", (socket) => {
 
       console.log("📩 Message Received:", data);
 
+      const sender = await User.findById(data.senderId);
       const savedMessage = await Message.create({
         senderId: data.senderId,
         receiverId: data.receiverId,
         message: data.message,
         fileName: data.fileName || "",
         fileType: data.fileType || "",
+        workspaceId: sender.workspaceId,
       });
 
       const messageData = {

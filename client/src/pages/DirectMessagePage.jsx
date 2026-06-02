@@ -8,6 +8,7 @@ import ChatHeader from "../components/chat/ChatHeader";
 import MessageList from "../components/chat/MessageList";
 import MessageInput from "../components/chat/MessageInput";
 import { socket } from "../socket/socket";
+import axiosInstance from "../api/axios";
 
 export default function DirectMessages() {
   const navigate = useNavigate();
@@ -31,17 +32,9 @@ export default function DirectMessages() {
 
     const fetchUsers = async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/users", {
-          credentials: "include",
-        });
+        const res = await axiosInstance.get("/users");
+        const data = res.data;
 
-        if (!res.ok) {
-          const err = await res.json();
-          console.log("❌ USERS API ERROR:", err);
-          return;
-        }
-
-        const data = await res.json();
 
         if (!Array.isArray(data)) {
           console.log("❌ Invalid users response:", data);
@@ -136,11 +129,8 @@ export default function DirectMessages() {
 
     const fetchMessages = async () => {
       try {
-        const res = await fetch(
-          `http://localhost:5000/api/messages/${currentUser._id}/${selectedUser._id}`
-        );
-
-        const data = await res.json();
+        const res = await axiosInstance.get(`/messages/${currentUser._id}/${selectedUser._id}`);
+        const data = res.data;
 
         setMessagesByUser((prev) => ({
           ...prev,

@@ -9,7 +9,12 @@ const snippetSchema = new mongoose.Schema(
     description : String,
     filename : String,
     filePath : String,
-    fileSize : Number
+    fileSize : Number,
+    workspaceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Workspace",
+      required: true,
+    }
 },
 {
     timestamps : true

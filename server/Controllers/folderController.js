@@ -11,6 +11,8 @@ export const createFolder = async (req, res) => {
       name,
       description,
       project: projectId,
+      workspaceId: req.user.workspaceId,
+      createdBy: req.user._id,
     });
 
     res.status(201).json(folder);
@@ -68,6 +70,7 @@ export const getFolders = async (req, res) => {
   try {
     const folders = await Folder.find({
       project: req.params.projectId,
+      workspaceId: req.user.workspaceId,
     });
 
     res.status(200).json(folders);

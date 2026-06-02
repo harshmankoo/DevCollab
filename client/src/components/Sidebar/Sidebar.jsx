@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import {
   Folder,
   User,
@@ -6,21 +6,44 @@ import {
   MessageCircle,
   LogOut,
   ListTodo,
+  Copy,
+  Check,
+  Users,
 } from "lucide-react";
 
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import axiosInstance from "../../api/axios";
+import { useAuth } from "../../context/AuthContext";
 
 function Sidebar() {
 
   const navigate = useNavigate();
-
   const location = useLocation();
-
+  const { user } = useAuth();
   const fileInputRef = useRef(null);
+  const [workspace, setWorkspace] = useState(null);
+  const [copied, setCopied] = useState(false);
 
   const isProjectPage = location.pathname === "/projects";
+
+  useEffect(() => {
+    if (!user?.workspaceId) return;
+    axiosInstance.get("/workspace/current")
+      .then(res => setWorkspace(res.data))
+      .catch(() => {});
+  }, [user?.workspaceId]);
+
+  const handleCopyInviteCode = async () => {
+    if (!workspace?.inviteCode) return;
+    try {
+      await navigator.clipboard.writeText(workspace.inviteCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // fallback
+    }
+  };
 
   // =========================
   // DASHBOARD
@@ -167,6 +190,37 @@ function Sidebar() {
               New Project
             </button>
           </>
+        )}
+
+        {/* WORKSPACE INVITE CODE */}
+        {workspace && (
+          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 space-y-2">
+            <div className="flex items-center gap-2">
+              <Users size={13} className="text-blue-400" />
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 truncate">
+                {workspace.name || "My Workspace"}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex-1 font-mono text-xs font-bold tracking-[0.25em] text-white bg-[#090a0f] border border-white/[0.08] rounded-lg px-3 py-2 select-all">
+                {workspace.inviteCode}
+              </div>
+              <button
+                onClick={handleCopyInviteCode}
+                title="Copy invite code"
+                className={`p-2 rounded-lg border transition-all duration-200 ${
+                  copied
+                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                    : "bg-white/[0.03] border-white/[0.08] text-slate-400 hover:text-white hover:border-white/20"
+                }`}
+              >
+                {copied ? <Check size={13} /> : <Copy size={13} />}
+              </button>
+            </div>
+            <p className="text-[9px] text-slate-600 uppercase tracking-wider">
+              Share this code to invite members
+            </p>
+          </div>
         )}
 
         {/* LOGOUT */}

@@ -2,7 +2,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { User, Mail, Lock, ArrowRight } from "lucide-react";
 import LandingPageImg from "../Images/LandingPage.jpg";
-import axios from "axios";
+import axiosInstance from "../api/axios";
+import { useAuth } from "../context/AuthContext";
 
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -31,6 +32,7 @@ const registerSchema = z
 
 function Register() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [status, setStatus] = useState(null);
 
   useEffect(() => {
@@ -60,23 +62,21 @@ function Register() {
     try {
       console.log(data);
 
-      const response = await axios.post(
-        "http://localhost:5000/api/auth/register",
-        {
-          name: data.name,
-          email: data.email,
-          password: data.password,
-        },
-        {
-          withCredentials: true,
-        }
-      );
+      const response = await axiosInstance.post("/auth/register", {
+        name: data.name,
+        email: data.email,
+        password: data.password,
+      });
 
       console.log(response.data);
 
-      setStatus({ type: "success", text: "User Registered Successfully" });
+      // Save user to context so ProtectedRoute can evaluate workspaceId
+      login(response.data.user, response.data.token);
 
-      setTimeout(() => navigate("/login"), 700);
+      setStatus({ type: "success", text: "Account Created Successfully" });
+
+      // New users never have a workspace → go to workspace selection
+      setTimeout(() => navigate("/workspace-selection"), 700);
     } catch (error) {
       console.log(error);
 

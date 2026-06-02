@@ -63,6 +63,9 @@ export const uploadFile = async (req, res) => {
 
       folder:
         req.body.folderId || null,
+
+      workspaceId: req.user.workspaceId,
+      uploadedBy: req.user._id,
     });
 
     res.status(201).json(file);
@@ -90,6 +93,7 @@ export const getFiles = async (
   try {
     const files = await File.find({
       project: req.params.projectId,
+      workspaceId: req.user.workspaceId,
     });
 
     res.status(200).json(files);

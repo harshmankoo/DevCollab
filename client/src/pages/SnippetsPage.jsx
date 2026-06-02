@@ -3,6 +3,7 @@ import { BookOpen, Code2 } from "lucide-react";
 import SnippetCard from "../components/Snippets/SnippetCard";
 import SnippetForm from "../components/Snippets/SnippetForm";
 import SnippetSearch from "../components/Snippets/SnippetSearch";
+import axiosInstance from "../api/axios";
 
 function getSnippetCategory(snippet) {
   return snippet.language || snippet.fileType || "";
@@ -48,10 +49,8 @@ export default function SnippetsPage() {
 
   const fetchSnippets = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/snippets");
-      const data = await res.json();
-
-      setSnippets(data);
+      const res = await axiosInstance.get("/snippets");
+      setSnippets(res.data);
     } catch (error) {
       console.log("Error fetching snippets:", error);
     }
@@ -85,17 +84,8 @@ export default function SnippetsPage() {
         description: formData.description.trim(),
       };
 
-      const res = await fetch("http://localhost:5000/api/snippets", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(snippetData),
-      });
-
-      const data = await res.json();
-
-      setSnippets((currentSnippets) => [data, ...currentSnippets]);
+      const res = await axiosInstance.post("/snippets", snippetData);
+      setSnippets((currentSnippets) => [res.data, ...currentSnippets]);
     } catch (error) {
       console.log("Error adding snippet:", error);
     }
@@ -103,9 +93,7 @@ export default function SnippetsPage() {
 
   const handleDeleteSnippet = async (snippetId) => {
     try {
-      await fetch(`http://localhost:5000/api/snippets/${snippetId}`, {
-        method: "DELETE",
-      });
+      await axiosInstance.delete(`/snippets/${snippetId}`);
 
       setSnippets((currentSnippets) =>
         currentSnippets.filter((snippet) => snippet._id !== snippetId)

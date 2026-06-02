@@ -9,9 +9,11 @@ import LandingPage from "./pages/LandingPage";
 import BackLog from "./pages/BackLogPage";
 import DirectMessages from "./pages/DirectMessagePage.jsx";
 import SnippetsPage from "./pages/SnippetsPage";
+import WorkspaceSelection from "./pages/WorkspaceSelection";
 
 import DashboardLayout from "./Layouts/DashBoardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ProtectedRouteWorkspace from "./components/ProtectedRouteWorkspace";
 
 import "./index.css";
 
@@ -24,6 +26,16 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+
+        {/* PROTECTED WORKSPACE SELECTION */}
+        <Route 
+          path="/workspace-selection" 
+          element={
+            <ProtectedRouteWorkspace>
+              <WorkspaceSelection />
+            </ProtectedRouteWorkspace>
+          } 
+        />
 
         {/* PROTECTED DASHBOARD ROUTES */}
         <Route
