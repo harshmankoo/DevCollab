@@ -3,10 +3,10 @@ console.log("🔥 DirectMessages page loaded");
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-import UserList from "../components/chat/UserList";
-import ChatHeader from "../components/chat/ChatHeader";
-import MessageList from "../components/chat/MessageList";
-import MessageInput from "../components/chat/MessageInput";
+import UserList from "../components/Chat/UserList";
+import ChatHeader from "../components/Chat/ChatHeader";
+import MessageList from "../components/Chat/MessageList";
+import MessageInput from "../components/Chat/MessageInput";
 import { socket } from "../socket/socket";
 import axiosInstance from "../api/axios";
 
