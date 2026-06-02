@@ -204,8 +204,8 @@ export default function DirectMessages() {
   // UI
   // =========================
   return (
-    <div className="min-h-screen bg-[#111] text-white flex justify-center items-center">
-      <div className="w-full max-w-6xl h-[80vh] bg-[#1f1f1f] flex rounded-2xl overflow-hidden">
+    <div className="px-6 py-6 text-white flex justify-center items-center font-sans">
+      <div className="w-full max-w-6xl h-[calc(100vh-12rem)] bg-[#0e1017] flex border border-white/[0.08] rounded-2xl overflow-hidden shadow-2xl">
 
         {/* LEFT SIDEBAR */}
         <UserList

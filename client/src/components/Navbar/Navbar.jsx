@@ -26,29 +26,29 @@ function Navbar() {
   const firstLetter = (user?.name || "U").trim().charAt(0).toUpperCase();
 
   return (
-    <div className="relative z-[9999] h-16 overflow-visible bg-black backdrop-blur-lg text-white flex items-center justify-between px-6 border-b border-white/10 shadow-sm">
+    <div className="relative z-[9999] h-16 overflow-visible bg-[#090a0f]/80 backdrop-blur-xl text-white flex items-center justify-between px-6 border-b border-white/[0.08] shadow-sm">
       {/* LEFT */}
-      <div className="flex items-center">
-        <h1 className="text-lg font-semibold tracking-wide">
+      <div className="flex items-center select-none">
+        <h1 className="text-sm font-extrabold tracking-widest text-slate-300 uppercase">
           {currentTitle}
         </h1>
       </div>
 
       {/* CENTER */}
-      <div className="hidden md:flex items-center bg-white/5 border border-white/10 rounded-xl px-3 py-2 w-80 focus-within:border-blue-500 transition">
-        <Search size={16} className="text-gray-400" />
+      <div className="hidden md:flex items-center bg-[#0e1017] border border-white/[0.08] rounded-xl px-3.5 py-2 w-80 focus-within:border-blue-500/80 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all duration-200">
+        <Search size={14} className="text-slate-500" />
         <input
           type="text"
           placeholder={`Search ${currentTitle.toLowerCase()}...`}
-          className="bg-transparent outline-none text-sm px-2 w-full text-gray-300 placeholder-gray-500"
+          className="bg-transparent outline-none text-xs px-2 w-full text-slate-300 placeholder-slate-600 focus:placeholder-slate-700"
         />
       </div>
 
       {/* RIGHT */}
       <div className="flex items-center gap-5">
-        <div className="relative cursor-pointer p-2 rounded-xl hover:bg-white/10 transition duration-200">
-          <Bell size={18} className="text-gray-300" />
-          <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-red-500 rounded-full"></span>
+        <div className="relative cursor-pointer p-2 rounded-xl hover:bg-white/[0.04] transition duration-200">
+          <Bell size={16} className="text-slate-400" />
+          <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 bg-blue-500 rounded-full animate-pulse"></span>
         </div>
 
         <div className="relative z-[9999]">
@@ -62,9 +62,9 @@ function Navbar() {
             /* USER AVATAR & NAME */
             <div
               onClick={toggleMenu}
-              className="flex items-center gap-3 cursor-pointer hover:bg-white/5 px-3 py-1.5 rounded-xl transition duration-200"
+              className="flex items-center gap-3 cursor-pointer hover:bg-white/[0.04] px-3.5 py-1.5 rounded-xl transition duration-200"
             >
-              <span className="text-sm text-gray-300 font-medium tracking-wide hidden sm:block">
+              <span className="text-xs text-slate-300 font-bold tracking-wide hidden sm:block select-none">
                 {user?.name || "DevCollab User"}
               </span>
 
@@ -72,10 +72,10 @@ function Navbar() {
                 <img
                   src={user.avatar}
                   alt={user?.name || "avatar"}
-                  className="h-8 w-8 rounded-full object-cover shadow-md hover:scale-105 transition border border-white/10"
+                  className="h-8 w-8 rounded-full object-cover shadow-md hover:scale-105 transition border border-white/[0.12]"
                 />
               ) : (
-                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center font-bold text-sm shadow-md hover:scale-105 transition border border-blue-400/20">
+                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center font-bold text-sm shadow-md hover:scale-105 transition border border-blue-500/20">
                   {firstLetter}
                 </div>
               )}

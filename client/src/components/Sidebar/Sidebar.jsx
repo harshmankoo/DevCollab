@@ -85,81 +85,71 @@ function Sidebar() {
   };
 
   return (
-    <div className="h-screen w-60 bg-black text-white flex flex-col justify-between p-4">
-
+    <div className="h-screen w-60 bg-[#090a0f] border-r border-white/[0.08] text-white flex flex-col justify-between p-6">
       <div>
-
         {/* LOGO */}
-
-        <div className="mb-8">
-
-          <h1
+        <div className="mb-10 flex items-center justify-between">
+          <div
             onClick={goToDashboard}
-            className="text-xl font-semibold text-blue-500 cursor-pointer"
+            className="flex items-center gap-2 select-none cursor-pointer"
           >
-            DevCollab
-          </h1>
-
-          <span className="text-sm text-gray-400">
+            <div className="h-6 w-[2.5px] bg-blue-600 rounded-full"></div>
+            <h1 className="text-lg font-bold tracking-tight text-white">
+              DevCollab<span className="text-blue-600">.</span>
+            </h1>
+          </div>
+          <span className="text-[8px] font-bold tracking-widest text-slate-500 uppercase border border-white/[0.08] rounded px-1.5 py-0.5 select-none">
             v1.0.4
           </span>
-
         </div>
 
         {/* NAVIGATION */}
-
-        <div className="flex flex-col gap-2">
-
+        <div className="flex flex-col gap-1.5">
           <NavLink
             to="/projects"
-            className="flex items-center gap-3 px-4 py-2 text-gray-300 rounded-lg hover:bg-white/5"
+            className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 text-xs font-bold uppercase tracking-wider ${isActive ? "bg-blue-600/10 text-blue-400 border border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.15)]" : "text-slate-400 border border-transparent hover:text-slate-200 hover:bg-white/[0.02]"}`}
           >
-            <Folder size={18} />
+            <Folder size={15} />
             <span>Projects</span>
           </NavLink>
 
           <NavLink
             to="/profile"
-            className="flex items-center gap-3 px-4 py-2 text-gray-300 rounded-lg hover:bg-white/5"
+            className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 text-xs font-bold uppercase tracking-wider ${isActive ? "bg-blue-600/10 text-blue-400 border border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.15)]" : "text-slate-400 border border-transparent hover:text-slate-200 hover:bg-white/[0.02]"}`}
           >
-            <User size={18} />
+            <User size={15} />
             <span>Profile</span>
           </NavLink>
 
           <NavLink
             to="/snippets"
-            className="flex items-center gap-3 px-4 py-2 text-gray-300 rounded-lg hover:bg-white/5"
+            className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 text-xs font-bold uppercase tracking-wider ${isActive ? "bg-blue-600/10 text-blue-400 border border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.15)]" : "text-slate-400 border border-transparent hover:text-slate-200 hover:bg-white/[0.02]"}`}
           >
-            <Code size={18} />
+            <Code size={15} />
             <span>Snippets</span>
           </NavLink>
 
           <NavLink
             to="/direct-messages"
-            className="flex items-center gap-3 px-4 py-2 text-gray-300 rounded-lg hover:bg-white/5"
+            className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 text-xs font-bold uppercase tracking-wider ${isActive ? "bg-blue-600/10 text-blue-400 border border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.15)]" : "text-slate-400 border border-transparent hover:text-slate-200 hover:bg-white/[0.02]"}`}
           >
-            <MessageCircle size={18} />
+            <MessageCircle size={15} />
             <span>Direct Messages</span>
           </NavLink>
 
           <NavLink
             to="/backlog"
-            className="flex items-center gap-3 px-4 py-2 text-gray-300 rounded-lg hover:bg-white/5"
+            className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 text-xs font-bold uppercase tracking-wider ${isActive ? "bg-blue-600/10 text-blue-400 border border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.15)]" : "text-slate-400 border border-transparent hover:text-slate-200 hover:bg-white/[0.02]"}`}
           >
-            <ListTodo size={18} />
+            <ListTodo size={15} />
             <span>Backlog</span>
           </NavLink>
-
         </div>
-
       </div>
 
       {/* BOTTOM */}
-
       <div className="space-y-4">
-
         {/* NEW PROJECT BUTTON */}
-
         {isProjectPage && (
           <>
             <input
@@ -169,11 +159,10 @@ function Sidebar() {
               onChange={handleFileSelect}
               className="hidden"
             />
-
             <button
               type="button"
               onClick={handleNewProjectClick}
-              className="w-full py-3 bg-blue-500 rounded-lg cursor-pointer hover:bg-blue-600"
+              className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-widest shadow-lg shadow-blue-600/10 active:scale-[0.98] transition-all duration-200 cursor-pointer"
             >
               New Project
             </button>
@@ -181,16 +170,13 @@ function Sidebar() {
         )}
 
         {/* LOGOUT */}
-
         <button
           onClick={handleLogout}
-          className="flex items-center w-full gap-3 pt-3 text-gray-400 border-t border-gray-700 hover:text-white"
+          className="flex items-center w-full gap-3 pt-4 text-slate-400 border-t border-white/[0.08] hover:text-white transition duration-150 text-sm font-semibold cursor-pointer"
         >
-          <LogOut size={18} />
-
+          <LogOut size={16} />
           <span>Logout</span>
         </button>
-
       </div>
     </div>
   );
