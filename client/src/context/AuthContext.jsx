@@ -29,7 +29,6 @@ export function AuthProvider({ children }) {
         if (err.response?.status === 401 || err.response?.status === 404) {
           setUser(null);
           localStorage.removeItem("user");
-          localStorage.removeItem("token");
         }
       } finally {
         setLoading(false);
@@ -39,12 +38,9 @@ export function AuthProvider({ children }) {
     fetchCurrentUser();
   }, []);
 
-  const login = (userData, token) => {
+  const login = (userData) => {
     setUser(userData);
     localStorage.setItem("user", JSON.stringify(userData));
-    if (token) {
-      localStorage.setItem("token", token);
-    }
   };
 
   const logout = async () => {
@@ -55,7 +51,6 @@ export function AuthProvider({ children }) {
     } finally {
       setUser(null);
       localStorage.removeItem("user");
-      localStorage.removeItem("token");
     }
   };
 

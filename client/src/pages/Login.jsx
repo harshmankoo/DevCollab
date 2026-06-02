@@ -56,7 +56,7 @@ function Login() {
       const userData = response.data.user;
 
       // Update global context state
-      login(userData, response.data.token);
+      login(userData);
 
       setStatus({ type: "success", text: "Login Success" });
 
