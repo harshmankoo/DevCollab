@@ -57,7 +57,7 @@ export default function DirectMessages() {
     };
 
     fetchUsers();
-  }, [currentUser?._id]);
+  }, [currentUser?._id, selectedUser?._id]);
 
   // =========================
   // SOCKET SETUP
@@ -65,30 +65,47 @@ export default function DirectMessages() {
   useEffect(() => {
     if (!currentUser?._id) return;
 
-    if (!socket.connected) socket.connect();
+    // Ensure socket is connected before emitting add_user
+    if (!socket.connected) {
+      socket.connect();
+    }
 
-    socket.emit("add_user", currentUser._id);
+    const onConnect = () => {
+      console.log("socket connected, emitting add_user for", currentUser._id);
+      socket.emit("add_user", currentUser._id);
+    };
+
+    if (socket.connected) {
+      socket.emit("add_user", currentUser._id);
+    } else {
+      socket.on("connect", onConnect);
+    }
 
     socket.on("receive_message", (data) => {
-      const partnerId =
-        data.senderId === currentUser._id
-          ? data.receiverId
-          : data.senderId;
+      console.log("socket receive_message:", data);
+
+      // normalize IDs to strings to avoid strict-equality issues
+      const senderId = String(data.senderId);
+      const receiverId = String(data.receiverId);
+      const meId = String(currentUser._id);
+
+      const partnerId = senderId === meId ? receiverId : senderId;
+      const partnerKey = String(partnerId);
 
       setMessagesByUser((prev) => {
-        const list = prev[partnerId] || [];
+        const list = prev[partnerKey] || [];
 
         // Check duplicate by database ID
-        const isDuplicate = list.some((m) => m._id && m._id === data._id);
+        const isDuplicate = list.some((m) => m._id && String(m._id) === String(data._id));
         if (isDuplicate) return prev;
 
         // Check if there is a matching optimistic message to replace
         const tempMsgIndex = list.findIndex(
           (m) =>
             m._id &&
-            m._id.startsWith("temp-") &&
-            m.senderId === data.senderId &&
-            m.receiverId === data.receiverId &&
+            String(m._id).startsWith("temp-") &&
+            String(m.senderId) === senderId &&
+            String(m.receiverId) === receiverId &&
             m.message === data.message
         );
 
@@ -105,8 +122,38 @@ export default function DirectMessages() {
 
         return {
           ...prev,
-          [partnerId]: newList,
+          [partnerKey]: newList,
         };
+      });
+    });
+
+    // Delivery ack from server
+    socket.on("message_status", (status) => {
+      console.log("message_status:", status);
+      // Mark last optimistic message as delivered for selectedUser
+      setMessagesByUser((prev) => {
+        const key = selectedUser?._id;
+        if (!key) return prev;
+        const list = prev[key] || [];
+        const idx = list
+          .map((m) => m._id)
+          .lastIndexOf((id) => typeof id === "string" && id.startsWith("temp-"));
+
+        // fallback: find last temp message
+        let tempIndex = -1;
+        for (let i = list.length - 1; i >= 0; i--) {
+          if (typeof list[i]._id === "string" && list[i]._id.startsWith("temp-")) {
+            tempIndex = i;
+            break;
+          }
+        }
+
+        if (tempIndex === -1) return prev;
+
+        const newList = [...list];
+        newList[tempIndex] = { ...newList[tempIndex], status: status.delivered ? "delivered" : "failed" };
+
+        return { ...prev, [key]: newList };
       });
     });
 
@@ -117,7 +164,9 @@ export default function DirectMessages() {
     return () => {
       socket.off("receive_message");
       socket.off("get_online_users");
-      socket.disconnect();
+      socket.off("message_status");
+      socket.off("connect", onConnect);
+      // Do not disconnect socket here to allow persistent connection across pages
     };
   }, [currentUser?._id]);
 
@@ -155,8 +204,8 @@ export default function DirectMessages() {
     const tempId = `temp-${Date.now()}`;
     const newMessage = {
       _id: tempId,
-      senderId: currentUser._id,
-      receiverId: selectedUser._id,
+      senderId: String(currentUser._id),
+      receiverId: String(selectedUser._id),
       message: text,
       fileName: file?.name || "",
       fileType: file?.type || "",
@@ -167,12 +216,13 @@ export default function DirectMessages() {
     socket.emit("send_message", newMessage);
 
     setMessagesByUser((prev) => {
-      const list = prev[selectedUser._id] || [];
+      const key = String(selectedUser._id);
+      const list = prev[key] || [];
       const newList = [...list, newMessage];
       newList.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
       return {
         ...prev,
-        [selectedUser._id]: newList,
+        [key]: newList,
       };
     });
 

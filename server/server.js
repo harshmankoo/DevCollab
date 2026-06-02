@@ -12,8 +12,9 @@ import { Server } from "socket.io";
 // ======================
 // MODELS
 // ======================
-
 import Message from "./models/Message.js";
+import User from "./models/User.js";
+import jwt from "jsonwebtoken";
 
 // ======================
 // ROUTES
@@ -208,17 +209,17 @@ app.get("/api/messages/:user1/:user2", requireAuth, requireWorkspace, async (req
 
     const { user1, user2 } = req.params;
 
+    // ensure the requesting user is one of the participants
+    const requesterId = String(req.user._id);
+    if (requesterId !== String(user1) && requesterId !== String(user2)) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
     const messages = await Message.find({
       workspaceId: req.user.workspaceId,
       $or: [
-        {
-          senderId: user1,
-          receiverId: user2,
-        },
-        {
-          senderId: user2,
-          receiverId: user1,
-        },
+        { senderId: user1, receiverId: user2 },
+        { senderId: user2, receiverId: user1 },
       ],
     }).sort({ createdAt: 1 });
 
@@ -236,39 +237,90 @@ app.get("/api/messages/:user1/:user2", requireAuth, requireWorkspace, async (req
 });
 
 // ======================
-// ONLINE USERS STORE
+// ONLINE USERS STORE (userId -> Set(socketId))
 // ======================
-
 const onlineUsers = {};
+
+// helper: parse cookie header to object
+function parseCookies(cookieHeader) {
+  const res = {};
+  if (!cookieHeader) return res;
+  cookieHeader.split(";").forEach((c) => {
+    const [k, ...v] = c.split("=");
+    if (!k) return;
+    res[k.trim()] = decodeURIComponent((v || []).join("=").trim());
+  });
+  return res;
+}
 
 // ======================
 // SOCKET CONNECTION
 // ======================
 
 io.on("connection", (socket) => {
+  console.log("🟢 Socket connected:", socket.id);
 
-  console.log("🟢 User Connected:", socket.id);
+  // try authenticate from cookie token
+  try {
+    const cookies = parseCookies(socket.handshake.headers.cookie || "");
+    const token = cookies.token;
+    if (token) {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      socket.userId = String(decoded.id);
+      socket.join(socket.userId);
+      onlineUsers[socket.userId] = onlineUsers[socket.userId] || new Set();
+      onlineUsers[socket.userId].add(socket.id);
+      console.log("✔ Authenticated socket for user:", socket.userId, "socketId:", socket.id);
+      io.emit("get_online_users", Object.keys(onlineUsers));
+    }
+  } catch (err) {
+    console.log("⚠️ Socket auth failed:", err.message);
+  }
 
-  // ADD USER
+  // backward-compatible registration
   socket.on("add_user", (userId) => {
-
-    onlineUsers[userId] = socket.id;
-
-    console.log("👥 Online Users:", onlineUsers);
-
+    const uid = String(userId);
+    socket.userId = uid;
+    socket.join(uid);
+    onlineUsers[uid] = onlineUsers[uid] || new Set();
+    onlineUsers[uid].add(socket.id);
+    console.log("➕ add_user -> userId:", uid, "socketId:", socket.id);
     io.emit("get_online_users", Object.keys(onlineUsers));
   });
 
   // SEND MESSAGE
   socket.on("send_message", async (data) => {
     try {
-
       console.log("📩 Message Received:", data);
 
-      const sender = await User.findById(data.senderId);
+      const senderId = socket.userId;
+      if (!senderId) {
+        console.log("❌ send_message: unauthenticated socket");
+        socket.emit("message_status", { delivered: false, error: "unauthenticated" });
+        return;
+      }
+
+      const receiverId = String(data.receiverId);
+      if (!receiverId) {
+        socket.emit("message_status", { delivered: false, error: "invalid_receiver" });
+        return;
+      }
+
+      const sender = await User.findById(senderId);
+      const receiver = await User.findById(receiverId);
+      if (!sender || !receiver) {
+        socket.emit("message_status", { delivered: false, error: "user_not_found" });
+        return;
+      }
+
+      if (String(sender.workspaceId) !== String(receiver.workspaceId)) {
+        socket.emit("message_status", { delivered: false, error: "different_workspace" });
+        return;
+      }
+
       const savedMessage = await Message.create({
-        senderId: data.senderId,
-        receiverId: data.receiverId,
+        senderId: sender._id,
+        receiverId: receiver._id,
         message: data.message,
         fileName: data.fileName || "",
         fileType: data.fileType || "",
@@ -278,8 +330,8 @@ io.on("connection", (socket) => {
       const messageData = {
         _id: savedMessage._id,
         id: savedMessage._id,
-        senderId: savedMessage.senderId,
-        receiverId: savedMessage.receiverId,
+        senderId: String(savedMessage.senderId),
+        receiverId: String(savedMessage.receiverId),
         message: savedMessage.message,
         fileName: savedMessage.fileName,
         fileType: savedMessage.fileType,
@@ -287,44 +339,28 @@ io.on("connection", (socket) => {
         createdAt: savedMessage.createdAt,
       };
 
-      // RECEIVER SOCKET
-      const receiverSocketId =
-        onlineUsers[data.receiverId];
+      const receivers = onlineUsers[receiverId] || new Set();
+      const delivered = receivers.size > 0;
+      receivers.forEach((sid) => io.to(sid).emit("receive_message", messageData));
 
-      // SEND TO RECEIVER
-      if (receiverSocketId) {
-        io.to(receiverSocketId).emit(
-          "receive_message",
-          messageData
-        );
-      }
-
-      // SEND BACK TO SENDER
       socket.emit("receive_message", messageData);
+      socket.emit("message_status", { delivered, toSocketIds: Array.from(receivers) });
 
     } catch (error) {
-
       console.log("❌ Save Message Error:", error.message);
-
+      socket.emit("message_status", { delivered: false, error: error.message });
     }
   });
 
-  // DISCONNECT
   socket.on("disconnect", () => {
-
-    for (let userId in onlineUsers) {
-
-      if (onlineUsers[userId] === socket.id) {
-        delete onlineUsers[userId];
+    for (const [uid, set] of Object.entries(onlineUsers)) {
+      if (set.has(socket.id)) {
+        set.delete(socket.id);
+        if (set.size === 0) delete onlineUsers[uid];
       }
     }
-
-    console.log("🔴 User Disconnected:", socket.id);
-
-    io.emit(
-      "get_online_users",
-      Object.keys(onlineUsers)
-    );
+    console.log("🔴 Socket disconnected:", socket.id);
+    io.emit("get_online_users", Object.keys(onlineUsers));
   });
 });
 
