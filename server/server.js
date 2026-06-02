@@ -49,13 +49,18 @@ const app = express();
 const httpServer = createServer(app);
 
 // ======================
+// CLIENT ORIGIN (CORS)
+// ======================
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+
+// ======================
 // SOCKET.IO
 // ======================
 
 const io = new Server(httpServer, {
   cors: {
-    origin: ["http://localhost:5173"],
-    methods: ["GET", "POST",],
+    origin: CLIENT_ORIGIN,
+    methods: ["GET", "POST"],
     credentials: true,
   },
 });
@@ -86,7 +91,7 @@ app.use(cookieParser());
 
 // CORS
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: CLIENT_ORIGIN,
   credentials: true,
 }));
 
