@@ -24,10 +24,30 @@ const userSchema = new mongoose.Schema(
 
     avatar: {
       type: String,
-
-      // DEFAULT PROFILE IMAGE
       default:
         "https://ui-avatars.com/api/?name=User&background=0D8ABC&color=fff",
+    },
+
+    role: {
+      type: String,
+      default: "",
+    },
+
+    bio: {
+      type: String,
+      default: "",
+    },
+
+    skills: [
+      {
+        type: String,
+      },
+    ],
+    
+    workspaceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Workspace",
+      default: null,
     },
   },
   {

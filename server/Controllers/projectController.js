@@ -11,6 +11,8 @@ export const createProject = async (req, res) => {
       owner: req.body.userId,
 
       collaborators: req.body.collaborators || [],
+
+      workspaceId: req.user.workspaceId,
     });
 
     res.status(201).json(newProject);
@@ -26,7 +28,7 @@ export const createProject = async (req, res) => {
 // Get All Projects
 export const getProjects = async (req, res) => {
   try {
-    const projects = await Project.find()
+    const projects = await Project.find({ workspaceId: req.user.workspaceId })
       .populate("owner", "name email")
       .sort({ createdAt: -1 });
 

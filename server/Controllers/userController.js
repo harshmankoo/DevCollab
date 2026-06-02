@@ -56,6 +56,7 @@ export const updateProfile = async (req, res) => {
         name: updatedUser.name,
         email: updatedUser.email,
         avatar: updatedUser.avatar,
+        workspaceId: updatedUser.workspaceId,
       },
     });
 

@@ -7,6 +7,9 @@ import { Folder, ArrowLeft, Plus, X, Trash2, FolderUp } from "lucide-react";
 
 import axiosInstance from "../api/axios"; 
 
+// alias exported axios instance to `api` used throughout this file
+const api = axiosInstance;
+
 export default function ProjectPage() {
   // =========================
   // TEMP PROJECT ID

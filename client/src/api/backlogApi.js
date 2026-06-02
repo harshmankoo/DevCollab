@@ -1,12 +1,12 @@
-import axios from "axios";
+import axiosInstance from "./axios";
 
 const API_URL = "http://localhost:5000/api/backlog";
 
-export const getTasks = () => axios.get(API_URL);
+export const getTasks = () => axiosInstance.get(API_URL);
 
-export const createTask = (taskData) => axios.post(API_URL, taskData);
+export const createTask = (taskData) => axiosInstance.post(API_URL, taskData);
 
 export const updateTask = (id, updatedData) =>
-  axios.put(`${API_URL}/${id}`, updatedData);
+  axiosInstance.put(`${API_URL}/${id}`, updatedData);
 
-export const deleteTask = (id) => axios.delete(`${API_URL}/${id}`);
+export const deleteTask = (id) => axiosInstance.delete(`${API_URL}/${id}`);

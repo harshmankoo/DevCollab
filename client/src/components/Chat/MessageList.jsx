@@ -23,7 +23,7 @@ export default function MessageList({ messages = [], currentUser }) {
             fileType={msg.fileType}
             imagePreview={msg.imagePreview}
             status={msg.status}
-            isOwnMessage={msg.senderId === currentUser.id}
+            isOwnMessage={msg.senderId === currentUser._id || msg.senderId === currentUser.id}
           />
         ))}
 

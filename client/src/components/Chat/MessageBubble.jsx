@@ -12,57 +12,57 @@ export default function MessageBubble({
   const isSent = isOwnMessage;
 
   return (
-    <div className={`flex gap-4 ${isSent ? "justify-end" : "justify-start"}`}>
+    <div className={`flex gap-3 w-full ${isSent ? "justify-end" : "justify-start"}`}>
       {!isSent && (
         <img
-          src={avatar}
+          src={avatar || "https://ui-avatars.com/api/?name=User&background=0D8ABC&color=fff"}
           alt="avatar"
-          className="h-9 w-9 rounded-lg object-cover mt-1"
+          className="h-8 w-8 rounded-full object-cover mt-0.5 border border-white/10"
         />
       )}
 
-      <div
-        className={`max-w-[70%] ${
-          isSent ? "items-end" : "items-start"
-        } flex flex-col`}
-      >
+      <div className={`max-w-[70%] md:max-w-[60%] flex flex-col ${isSent ? "items-end" : "items-start"}`}>
         <div
-          className={`rounded-2xl px-5 py-4 text-sm leading-relaxed ${
+          className={`rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed shadow-md ${
             isSent
-              ? "bg-blue-400 text-[#09234d] rounded-br-md shadow-lg shadow-blue-500/20"
-              : "bg-[#363636] text-gray-100 rounded-bl-md"
+              ? "bg-[#005c4b] text-[#e9edef] rounded-tr-none border border-[#005c4b]/30"
+              : "bg-[#202c33] text-[#e9edef] rounded-tl-none border border-[#202c33]/30"
           }`}
         >
-          {message && <p>{message}</p>}
+          {message && <p className="whitespace-pre-wrap break-words">{message}</p>}
 
           {imagePreview && (
             <img
               src={imagePreview}
               alt="preview"
-              className="mt-3 rounded-xl max-h-60 object-cover"
+              className="mt-2.5 rounded-xl max-h-60 object-cover w-full border border-black/20"
             />
           )}
 
           {fileName && (
-            <div className="mt-3 rounded-xl bg-black/30 px-4 py-3 text-xs">
-              <p className="font-medium">📎 {fileName}</p>
-
-              {fileType && <p className="mt-1 opacity-70">{fileType}</p>}
+            <div className="mt-2.5 rounded-xl bg-black/20 px-3.5 py-2.5 text-xs flex flex-col gap-1 border border-white/5">
+              <p className="font-semibold flex items-center gap-1.5 truncate max-w-[200px]">
+                📎 {fileName}
+              </p>
+              {fileType && <p className="opacity-70 text-[10px] uppercase tracking-wider">{fileType}</p>}
             </div>
           )}
 
           {code && (
-            <pre className="mt-4 bg-[#080808] text-blue-300 rounded-lg p-4 text-xs overflow-x-auto">
+            <pre className="mt-3 bg-[#080808]/60 text-emerald-400 rounded-lg p-3 text-xs overflow-x-auto border border-white/5 font-mono">
               <code>{code}</code>
             </pre>
           )}
         </div>
 
-        <div className="flex items-center gap-2 mt-2">
-          {time && <span className="text-[11px] text-gray-500">{time}</span>}
+        {/* TIME AND STATUS ROW */}
+        <div className="flex items-center gap-1.5 mt-1 px-1">
+          {time && <span className="text-[10px] text-gray-500 font-medium tracking-wide">{time}</span>}
 
-          {isOwnMessage && status && (
-            <span className="text-[11px] text-blue-400">{status}</span>
+          {isSent && (
+            <span className="text-[10px] text-emerald-400/90 font-semibold tracking-wide">
+              {status || "✓"}
+            </span>
           )}
         </div>
       </div>
