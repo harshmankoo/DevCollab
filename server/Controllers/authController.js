@@ -34,10 +34,11 @@ export const registerUser = async (req, res) => {
     const token = generateToken(user._id);
 
     // SAVE COOKIE
+    const isProd = process.env.NODE_ENV === "production";
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false, // true in production
-      sameSite: "lax",
+      secure: isProd, // secure cookies in production
+      sameSite: isProd ? "none" : "lax", // allow cross-site in production
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -85,10 +86,11 @@ export const loginUser = async (req, res) => {
     const token = generateToken(user._id);
 
     // COOKIE
+    const isProd = process.env.NODE_ENV === "production";
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false, // set true only in production (HTTPS)
-      sameSite: "lax", // IMPORTANT
+      secure: isProd,
+      sameSite: isProd ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -112,11 +114,12 @@ export const loginUser = async (req, res) => {
 // LOGOUT
 export const logoutUser = async (req, res) => {
 
+  const isProd = process.env.NODE_ENV === "production";
   res.cookie("token", "", {
     httpOnly: true,
     expires: new Date(0),
-    secure: false,
-    sameSite: "strict",
+    secure: isProd,
+    sameSite: isProd ? "none" : "strict",
   });
 
   res.status(200).json({
