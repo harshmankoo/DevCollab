@@ -1,1 +1,29 @@
 @import "tailwindcss";
+
+/* Global theme toggling rules
+	 - We add a simple 'theme-light' class on <html> to invert the dark UI to light.
+	 - This approach keeps existing classes and component markup untouched while providing
+		 a global light theme that approximates the desired light palette.
+	 - Images and media are re-inverted to avoid visual artifacts. */
+
+html {
+	transition: background-color 200ms ease, color 200ms ease, filter 200ms ease;
+}
+
+/* Light theme: invert colors then re-invert media to keep them correct */
+html.theme-light {
+	filter: invert(1) hue-rotate(180deg);
+	background: #ffffff;
+}
+
+html.theme-light img,
+html.theme-light video,
+html.theme-light svg,
+html.theme-light [data-no-invert] {
+	filter: invert(1) hue-rotate(180deg);
+}
+
+/* Provide a CSS hook for dark theme explicitly (optional) */
+html.theme-dark {
+	filter: none;
+}

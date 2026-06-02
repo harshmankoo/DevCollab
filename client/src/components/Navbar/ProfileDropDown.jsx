@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
 export default function ProfileDropDown({ closeMenu }) {
   const navigate = useNavigate();
@@ -40,6 +41,8 @@ export default function ProfileDropDown({ closeMenu }) {
     // Default emerald developer badge
     return "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
   };
+
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <div className="relative z-[9999] w-72 rounded-2xl p-[1px] bg-gradient-to-br from-blue-600/20 to-purple-600/20 shadow-2xl">
@@ -95,16 +98,26 @@ export default function ProfileDropDown({ closeMenu }) {
             Help & Support
           </button>
 
-          {/* Dark Mode UI Toggle */}
+          {/* Dark Mode UI Toggle (connected to global theme) */}
           <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/[0.02] border border-white/[0.06] mt-2 select-none">
             <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-slate-400">
               <Moon size={14} className="text-slate-500" />
-              Dark Mode
+              Theme
             </div>
 
-            <div className="w-10 h-5 bg-blue-600 rounded-full flex items-center p-1 cursor-pointer">
-              <div className="w-4 h-4 bg-white rounded-full ml-auto"></div>
-            </div>
+            <button
+              aria-label="Toggle theme"
+              onClick={() => toggleTheme()}
+              className={`w-12 h-6 rounded-full p-1 flex items-center transition-all duration-200 ${
+                theme === "light" ? "bg-slate-300" : "bg-blue-600"
+              }`}
+            >
+              <div
+                className={`w-4 h-4 bg-white rounded-full shadow transform transition-transform duration-200 ${
+                  theme === "light" ? "translate-x-0" : "translate-x-6"
+                }`}
+              />
+            </button>
           </div>
         </div>
 

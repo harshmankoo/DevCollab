@@ -16,10 +16,12 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import ProtectedRouteWorkspace from "./components/ProtectedRouteWorkspace";
 
 import "./index.css";
+import { ThemeProvider } from "./context/ThemeContext";
 
 function App() {
   return (
-    <BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
       <Routes>
 
         {/* PUBLIC */}
@@ -54,7 +56,8 @@ function App() {
         </Route>
 
       </Routes>
-    </BrowserRouter>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

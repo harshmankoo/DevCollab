@@ -1,10 +1,12 @@
 import FeatureCard from "../components/FeatureCard";
-import { AirVent, Code, Code2Icon, StarsIcon, User } from "lucide-react";
+import { AirVent, Code, Code2Icon, StarsIcon, User, Sun, Moon } from "lucide-react";
 import LandingPageImg from "../../src/Images/LandingPage.jpg";
 import MainFooter from "../components/Footer/Footer";
 import { Link } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 
 function LandingPage() {
+  const { theme, toggleTheme } = useTheme();
   return (
     <>
       <div className="min-h-screen bg-[#0f0f0f] flex flex-col justify-start items-center relative">
@@ -28,6 +30,19 @@ function LandingPage() {
             </div>
 
             <div className="flex items-center justify-center gap-5 pr-1">
+              {/* Theme toggle */}
+              <button
+                onClick={() => toggleTheme()}
+                aria-label="Toggle theme"
+                className="flex items-center justify-center w-9 h-9 rounded-md bg-white/5 border border-white/6 text-slate-200 hover:bg-white/10 transition"
+              >
+                {theme === "light" ? (
+                  <Sun size={16} className="text-yellow-300" />
+                ) : (
+                  <Moon size={16} className="text-slate-300" />
+                )}
+              </button>
+
               <Link to="/login">
                 <button className="flex items-center justify-center h-8 font-semibold text-white border border-gray-500 rounded-lg w-22 hover:bg-gray-500 cursor-pointer">
                   Sign In
