@@ -3,6 +3,7 @@ import { BookOpen, Code2 } from "lucide-react";
 import SnippetCard from "../components/Snippets/SnippetCard";
 import SnippetForm from "../components/Snippets/SnippetForm";
 import SnippetSearch from "../components/Snippets/SnippetSearch";
+import axiosInstance from "../api/axios";
 
 function getSnippetCategory(snippet) {
   return snippet.language || snippet.fileType || "";
@@ -48,10 +49,8 @@ export default function SnippetsPage() {
 
   const fetchSnippets = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/snippets");
-      const data = await res.json();
-
-      setSnippets(data);
+      const res = await axiosInstance.get("/snippets");
+      setSnippets(res.data);
     } catch (error) {
       console.log("Error fetching snippets:", error);
     }
@@ -85,17 +84,8 @@ export default function SnippetsPage() {
         description: formData.description.trim(),
       };
 
-      const res = await fetch("http://localhost:5000/api/snippets", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(snippetData),
-      });
-
-      const data = await res.json();
-
-      setSnippets((currentSnippets) => [data, ...currentSnippets]);
+      const res = await axiosInstance.post("/snippets", snippetData);
+      setSnippets((currentSnippets) => [res.data, ...currentSnippets]);
     } catch (error) {
       console.log("Error adding snippet:", error);
     }
@@ -103,9 +93,7 @@ export default function SnippetsPage() {
 
   const handleDeleteSnippet = async (snippetId) => {
     try {
-      await fetch(`http://localhost:5000/api/snippets/${snippetId}`, {
-        method: "DELETE",
-      });
+      await axiosInstance.delete(`/snippets/${snippetId}`);
 
       setSnippets((currentSnippets) =>
         currentSnippets.filter((snippet) => snippet._id !== snippetId)
@@ -122,32 +110,32 @@ export default function SnippetsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0f17] px-4 py-6 text-white sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-transparent px-4 py-6 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-blue-400">
+            <p className="text-xs font-bold uppercase tracking-[0.3em] text-blue-400">
               DEVCOLLAB / SNIPPETS
             </p>
             <h1 className="mt-3 text-3xl font-black tracking-tight text-white md:text-4xl">
               Code Snippets
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-400">
+            <p className="mt-2 max-w-2xl text-xs text-slate-400">
               Keep reusable code, commands, notes, and useful file references in
               one personal workspace.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-white/10 bg-[#111827] px-4 py-3">
+          <div className="grid grid-cols-2 gap-3 select-none">
+            <div className="rounded-2xl border border-white/[0.08] bg-[#0e1017] px-5 py-3.5 shadow-md">
               <p className="text-2xl font-bold text-white">{snippets.length}</p>
-              <p className="text-xs text-gray-500">Saved items</p>
+              <p className="text-xs text-slate-500 font-medium">Saved items</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-[#111827] px-4 py-3">
+            <div className="rounded-2xl border border-white/[0.08] bg-[#0e1017] px-5 py-3.5 shadow-md">
               <p className="text-2xl font-bold text-white">
                 {languages.length}
               </p>
-              <p className="text-xs text-gray-500">Categories</p>
+              <p className="text-xs text-slate-500 font-medium">Categories</p>
             </div>
           </div>
         </header>
@@ -167,12 +155,12 @@ export default function SnippetsPage() {
             />
 
             {hasNoFilteredResults ? (
-              <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#111827] p-8 text-center">
+              <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-[#0e1017] p-8 text-center shadow-lg">
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-500/10 text-blue-300">
                   {hasNoSnippets ? <BookOpen size={28} /> : <Code2 size={28} />}
                 </div>
-                <h2 className="text-lg font-bold text-white">{emptyTitle}</h2>
-                <p className="mt-2 max-w-md text-sm leading-6 text-gray-400">
+                <h2 className="text-sm font-bold text-white uppercase tracking-wider">{emptyTitle}</h2>
+                <p className="mt-2 max-w-sm text-xs leading-relaxed text-slate-400">
                   {emptyMessage}
                 </p>
               </div>

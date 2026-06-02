@@ -1,188 +1,219 @@
+console.log("🔥 DirectMessages page loaded");
+
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 import UserList from "../components/chat/UserList";
 import ChatHeader from "../components/chat/ChatHeader";
 import MessageList from "../components/chat/MessageList";
 import MessageInput from "../components/chat/MessageInput";
 import { socket } from "../socket/socket";
+import axiosInstance from "../api/axios";
 
 export default function DirectMessages() {
-  const params = new URLSearchParams(window.location.search);
-  const userId = Number(params.get("userId")) || 99;
+  const navigate = useNavigate();
 
-  const currentUser = {
-    id: userId,
-    name: userId === 99 ? "Harshdeep" : "Alex Rivera",
-  };
+  // =========================
+  // CURRENT USER (SAFE)
+  // =========================
+  const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
 
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      name: "Alex Rivera",
-      message: "Start chat with Alex",
-      time: "Now",
-      active: false,
-      img: "https://i.pravatar.cc/100?img=12",
-    },
-    {
-      id: 2,
-      name: "Sarah Chen",
-      message: "Start chat with Sarah",
-      time: "Now",
-      active: false,
-      img: "https://i.pravatar.cc/100?img=32",
-    },
-    {
-      id: 3,
-      name: "Marcus Wright",
-      message: "Start chat with Marcus",
-      time: "Now",
-      active: false,
-      unread: true,
-      img: "https://i.pravatar.cc/100?img=56",
-    },
-    {
-      id: 4,
-      name: "Elena Popova",
-      message: "Start chat with Elena",
-      time: "Now",
-      active: false,
-      img: "https://i.pravatar.cc/100?img=47",
-    },
-    {
-      id: 99,
-      name: "Harshdeep",
-      message: "Start chat with Harshdeep",
-      time: "Now",
-      active: false,
-      img: "https://i.pravatar.cc/100?img=5",
-    },
-  ]);
-
-  const [selectedUser, setSelectedUser] = useState(users[0]);
+  const [users, setUsers] = useState([]);
+  const [selectedUser, setSelectedUser] = useState(null);
   const [input, setInput] = useState("");
   const [onlineUserIds, setOnlineUserIds] = useState([]);
   const [messagesByUser, setMessagesByUser] = useState({});
 
+  // =========================
+  // FETCH USERS
+  // =========================
   useEffect(() => {
-    if (!socket.connected) {
-      socket.connect();
-    }
+    if (!currentUser?._id) return;
 
-    socket.on("connect", () => {
-      console.log("Connected:", socket.id);
-      console.log("Current user:", currentUser.id);
+    const fetchUsers = async () => {
+      try {
+        const res = await axiosInstance.get("/users");
+        const data = res.data;
 
-      socket.emit("add_user", currentUser.id);
-    });
+
+        if (!Array.isArray(data)) {
+          console.log("❌ Invalid users response:", data);
+          return;
+        }
+
+        const filtered = data.filter(
+          (u) => u._id !== currentUser._id
+        );
+
+        setUsers(filtered);
+
+        if (filtered.length > 0 && !selectedUser) {
+          setSelectedUser(filtered[0]);
+        }
+
+      } catch (err) {
+        console.log("❌ Fetch users error:", err);
+      }
+    };
+
+    fetchUsers();
+  }, [currentUser?._id]);
+
+  // =========================
+  // SOCKET SETUP
+  // =========================
+  useEffect(() => {
+    if (!currentUser?._id) return;
+
+    if (!socket.connected) socket.connect();
+
+    socket.emit("add_user", currentUser._id);
 
     socket.on("receive_message", (data) => {
-      console.log("Live message:", data);
+      const partnerId =
+        data.senderId === currentUser._id
+          ? data.receiverId
+          : data.senderId;
 
-      const chatPartnerId =
-        data.senderId === currentUser.id ? data.receiverId : data.senderId;
+      setMessagesByUser((prev) => {
+        const list = prev[partnerId] || [];
 
-      setMessagesByUser((prev) => ({
-        ...prev,
-        [chatPartnerId]: [...(prev[chatPartnerId] || []), data],
-      }));
+        // Check duplicate by database ID
+        const isDuplicate = list.some((m) => m._id && m._id === data._id);
+        if (isDuplicate) return prev;
+
+        // Check if there is a matching optimistic message to replace
+        const tempMsgIndex = list.findIndex(
+          (m) =>
+            m._id &&
+            m._id.startsWith("temp-") &&
+            m.senderId === data.senderId &&
+            m.receiverId === data.receiverId &&
+            m.message === data.message
+        );
+
+        let newList;
+        if (tempMsgIndex !== -1) {
+          newList = [...list];
+          newList[tempMsgIndex] = data;
+        } else {
+          newList = [...list, data];
+        }
+
+        // Sort chronologically
+        newList.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+        return {
+          ...prev,
+          [partnerId]: newList,
+        };
+      });
     });
 
-    socket.on("get_online_users", (users) => {
-      console.log("Online users from backend:", users);
-      setOnlineUserIds(users.map(Number));
+    socket.on("get_online_users", (ids) => {
+      setOnlineUserIds(ids || []);
     });
 
     return () => {
-      socket.off("connect");
       socket.off("receive_message");
       socket.off("get_online_users");
       socket.disconnect();
     };
-  }, [currentUser.id]);
+  }, [currentUser?._id]);
 
+  // =========================
+  // FETCH MESSAGES
+  // =========================
   useEffect(() => {
+    if (!selectedUser?._id || !currentUser?._id) return;
+
     const fetchMessages = async () => {
       try {
-        const response = await fetch(
-          `http://localhost:5000/api/messages/${currentUser.id}/${selectedUser.id}`,
-        );
-
-        const data = await response.json();
+        const res = await axiosInstance.get(`/messages/${currentUser._id}/${selectedUser._id}`);
+        const data = res.data;
 
         setMessagesByUser((prev) => ({
           ...prev,
-          [selectedUser.id]: data,
+          [selectedUser._id]: Array.isArray(data) ? data : [],
         }));
-      } catch (error) {
-        console.log("Fetch messages error:", error);
+      } catch (err) {
+        console.log("Message fetch error:", err);
       }
     };
 
     fetchMessages();
-  }, [selectedUser.id, currentUser.id]);
+    setInput(""); // Reset input when switching chats/personas
+  }, [selectedUser?._id, currentUser?._id]);
 
-  const currentMessages = messagesByUser[selectedUser.id] || [];
-  
+  // =========================
+  // SEND MESSAGE
+  // =========================
   const handleSendMessage = ({ text, file, previewUrl }) => {
+    if (!selectedUser?._id) return;
     if (text.trim() === "" && !file) return;
 
+    const tempId = `temp-${Date.now()}`;
     const newMessage = {
-      id: Date.now(),
-      senderId: currentUser.id,
-      receiverId: selectedUser.id,
+      _id: tempId,
+      senderId: currentUser._id,
+      receiverId: selectedUser._id,
       message: text,
       fileName: file?.name || "",
       fileType: file?.type || "",
       imagePreview: previewUrl || "",
-      createdAt: new Date(),
-      status: "delivered",
+      createdAt: new Date().toISOString(),
     };
 
     socket.emit("send_message", newMessage);
 
-    setMessagesByUser((prev) => ({
-      ...prev,
-      [selectedUser.id]: [...(prev[selectedUser.id] || []), newMessage],
-    }));
-
-    setUsers((prevUsers) =>
-      prevUsers.map((user) =>
-        user.id === selectedUser.id
-          ? {
-              ...user,
-              message: text || file?.name || "Attachment",
-              time: new Date().toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              }),
-            }
-          : user,
-      ),
-    );
+    setMessagesByUser((prev) => {
+      const list = prev[selectedUser._id] || [];
+      const newList = [...list, newMessage];
+      newList.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      return {
+        ...prev,
+        [selectedUser._id]: newList,
+      };
+    });
 
     setInput("");
   };
 
-  const usersWithOnlineStatus = users.map((user) => ({
-    ...user,
-    active: onlineUserIds.includes(user.id),
+  // =========================
+  // ONLINE STATUS FIX
+  // =========================
+  const usersWithOnlineStatus = users.map((u) => ({
+    ...u,
+    active: onlineUserIds.includes(String(u._id)) // ❌ FIXED (NO Number())
   }));
 
+  const currentMessages =
+    messagesByUser[selectedUser?._id] || [];
+
+  // =========================
+  // UI
+  // =========================
   return (
-    <div className="min-h-screen bg-[#111111] text-white p-2 m-0 pt-0 flex items-center justify-center">
-      <div className="w-full max-w-6xl h-[80vh] bg-[#1f1f1f] rounded-3xl overflow-hidden shadow-2xl flex border border-white/5">
+    <div className="px-6 py-6 text-white flex justify-center items-center font-sans">
+      <div className="w-full max-w-6xl h-[calc(100vh-12rem)] bg-[#0e1017] flex border border-white/[0.08] rounded-2xl overflow-hidden shadow-2xl">
+
+        {/* LEFT SIDEBAR */}
         <UserList
           users={usersWithOnlineStatus}
           selectedUser={selectedUser}
           setSelectedUser={setSelectedUser}
         />
 
-        <div className="flex-1 flex flex-col bg-[#1e1e1e] overflow-hidden">
+        {/* CHAT AREA */}
+        <div className="flex-1 flex flex-col">
+
           <ChatHeader selectedUser={selectedUser} />
 
           <div className="flex-1 overflow-y-auto">
-            <MessageList messages={currentMessages} currentUser={currentUser} />
+            <MessageList
+              messages={currentMessages}
+              currentUser={currentUser}
+            />
           </div>
 
           <MessageInput
@@ -190,6 +221,7 @@ export default function DirectMessages() {
             setInput={setInput}
             onSend={handleSendMessage}
           />
+
         </div>
       </div>
     </div>

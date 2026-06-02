@@ -19,6 +19,11 @@ const backlogSchema = new mongoose.Schema(
         },
       },
     ],
+    workspaceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Workspace",
+      required: true,
+    },
   },
 
   { timestamps: true }

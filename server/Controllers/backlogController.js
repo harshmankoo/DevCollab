@@ -11,6 +11,7 @@ export const createTask = async (req, res) => {
     const newTask = await Task.create({
       taskTitle,
       subtasks,
+      workspaceId: req.user.workspaceId,
     });
 
     res.status(201).json(newTask);
@@ -28,7 +29,7 @@ export const createTask = async (req, res) => {
 
 export const getAllTasks = async (req, res) => {
   try {
-    const tasks = await Task.find().sort({
+    const tasks = await Task.find({ workspaceId: req.user.workspaceId }).sort({
       createdAt: -1,
     });
 

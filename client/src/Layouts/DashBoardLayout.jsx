@@ -4,7 +4,7 @@ import Sidebar from "../components/Sidebar/Sidebar";
 
 export default function DashboardLayout() {
   return (
-    <div className="min-h-screen bg-[#0b0f17]">
+    <div className="min-h-screen bg-[#090a0f]">
       <aside className="fixed left-0 top-0 z-40 h-screen w-60">
         <Sidebar />
       </aside>
@@ -13,7 +13,7 @@ export default function DashboardLayout() {
         <Navbar />
       </header>
 
-      <main className="ml-60 min-h-screen overflow-y-auto bg-[#0b0f17] pt-16">
+      <main className="ml-60 min-h-screen overflow-y-auto bg-[#090a0f] pt-16">
         <Outlet />
       </main>
     </div>
