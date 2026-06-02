@@ -1,12 +1,10 @@
 import axios from "axios";
-import dotenv from "dotenv";
-
-dotenv.config();
-console.log("Backend URL:", process.env.VITE_BACKEND_URL + "/api");
 
 const axiosInstance = axios.create({
-  baseURL: process.env.VITE_BACKEND_URL + "/api",
+  baseURL: import.meta.env.VITE_BACKEND_URL,
   withCredentials: true,
 });
+
+console.log("Backend URL:", import.meta.env.VITE_BACKEND_URL);
 
 export default axiosInstance;

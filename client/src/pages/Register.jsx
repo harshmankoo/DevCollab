@@ -71,7 +71,7 @@ function Register() {
       console.log(response.data);
 
       // Save user to context so ProtectedRoute can evaluate workspaceId
-      login(response.data.user, response.data.token);
+      login(response.data.user);
 
       setStatus({ type: "success", text: "Account Created Successfully" });
 

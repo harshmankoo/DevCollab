@@ -2,7 +2,6 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const ProtectedRouteWorkspace = ({ children }) => {
-  const token = localStorage.getItem("token");
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -13,7 +12,7 @@ const ProtectedRouteWorkspace = ({ children }) => {
     );
   }
 
-  if (!token || !user) {
+  if (!user) {
     return <Navigate to="/login" />;
   }
 
