@@ -187,184 +187,221 @@ function BackLog() {
   });
 
   return (
-    <div className="min-h-screen p-8 bg-[#0f172a] text-white">
-      <div className="w-full max-w-6xl">
-        <span className="text-xs font-semibold tracking-[0.3em] text-blue-400">
-          BACKLOG / CURRENT
-        </span>
+    <div className="min-h-screen bg-transparent text-slate-100">
+      {/* Header Section */}
+      <div className="sticky top-0 z-40 bg-transparent backdrop-blur-sm border-b border-slate-800/20">
+        <div className="w-full px-6 lg:px-8 py-6">
+          <div className="flex flex-col gap-6 lg:gap-0 lg:flex-row lg:items-center lg:justify-between">
+            {/* Title and Label */}
+            <div className="flex flex-col gap-3">
+              <span className="text-xs font-semibold tracking-wider text-blue-400 uppercase">
+                Backlog Management
+              </span>
+              <h1 className="text-3xl lg:text-4xl font-bold text-slate-50 tracking-tight">
+                Developer Tasks
+              </h1>
+            </div>
 
-        <div className="flex items-center justify-between mt-3">
-          <h1 className="text-4xl font-black tracking-tight">
-            Developer Tasks
-          </h1>
+            {/* Filter Buttons */}
+            <div className="flex items-center gap-2 bg-slate-800 rounded-lg p-1.5">
+              <button
+                onClick={() => setFilter("active")}
+                className={`px-4 py-2.5 text-sm font-medium rounded-md transition-all duration-200 ${
+                  filter === "active"
+                    ? "bg-slate-700 text-blue-400 shadow-sm border border-slate-600"
+                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-700"
+                }`}
+              >
+                Active
+              </button>
 
-          <div className="flex items-center gap-1 p-1 bg-black rounded-2xl shadow-lg">
-            <button
-              onClick={() => setFilter("active")}
-              className={`px-5 py-2 text-xs font-semibold rounded-xl transition ${
-                filter === "active"
-                  ? "bg-blue-300 text-black"
-                  : "bg-gray-700 text-gray-300 hover:bg-gray-600"
-              }`}
-            >
-              ACTIVE
-            </button>
-
-            <button
-              onClick={() => setFilter("completed")}
-              className={`px-5 py-2 text-xs font-semibold rounded-xl transition ${
-                filter === "completed"
-                  ? "bg-blue-300 text-black"
-                  : "bg-gray-700 text-gray-300 hover:bg-gray-600"
-              }`}
-            >
-              COMPLETED
-            </button>
+              <button
+                onClick={() => setFilter("completed")}
+                className={`px-4 py-2.5 text-sm font-medium rounded-md transition-all duration-200 ${
+                  filter === "completed"
+                    ? "bg-slate-700 text-blue-400 shadow-sm border border-slate-600"
+                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-700"
+                }`}
+              >
+                Completed
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-4 w-full max-w-6xl mt-10 p-3 rounded-3xl bg-[#111827] border border-white/5 shadow-2xl">
-        <input
-          type="text"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search tasks by name"
-          className="flex-1 h-12 px-5 rounded-2xl bg-[#0b0f17] text-gray-200 placeholder-gray-500 outline-none border border-white/5 focus:border-blue-400/50 transition"
-        />
-      </div>
+      {/* Main Content */}
+      <div className="w-full px-6 lg:px-8 py-8">
+        <div className="max-w-5xl mx-auto space-y-8">
+          {/* Search Section */}
+          <div className="relative">
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Search tasks by name..."
+              className="w-full px-4 py-3 text-sm bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm transition"
+            />
+            <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-500">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
 
-      <div className="flex items-center justify-between w-full max-w-6xl mt-6 px-5 py-3 rounded-[28px] bg-[#1f1f1f] border border-white/5 shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
-        <input
-          type="text"
-          value={taskInput}
-          onChange={(e) => setTaskInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") handleAddTask();
-          }}
-          placeholder={
-            editingTaskId ? "Update your task..." : "Add a new sprint task..."
-          }
-          className="flex-1 text-lg font-semibold text-gray-200 placeholder-gray-500 bg-transparent outline-none"
-        />
+          {/* Add Task Section */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-slate-800 border border-slate-700 rounded-lg p-4 shadow-sm">
+            <input
+              type="text"
+              value={taskInput}
+              onChange={(e) => setTaskInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleAddTask();
+              }}
+              placeholder={
+                editingTaskId ? "Update your task..." : "Add a new task..."
+              }
+              className="flex-1 px-4 py-3 text-sm bg-transparent text-slate-100 placeholder-slate-500 focus:outline-none"
+            />
 
-        <button
-          onClick={handleAddTask}
-          className="flex items-center justify-center w-12 h-12 text-black transition bg-blue-300 rounded-2xl hover:scale-105 hover:bg-blue-200 shadow-lg"
-        >
-          <Plus size={22} />
-        </button>
-      </div>
-
-      <div className="flex flex-col w-full max-w-6xl gap-5 mt-8">
-        {filteredTasks.map((task) => {
-          const isMainCompleted = isTaskCompleted(task);
-
-          return (
-            <div
-              key={task._id}
-              className="group bg-[#1f1f1f] rounded-[28px] p-6 text-white border border-white/5 shadow-xl hover:border-blue-300/30 hover:shadow-2xl transition"
+            <button
+              onClick={handleAddTask}
+              className="flex items-center justify-center gap-2 px-5 py-3 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-slate-900 transition-all duration-200 whitespace-nowrap"
             >
-              <div className="flex items-start gap-4">
-                <input
-                  type="checkbox"
-                  checked={isMainCompleted}
-                  onChange={() => handleToggleMainTask(task._id)}
-                  className="mt-2 h-5 w-5 accent-blue-300 cursor-pointer"
-                />
+              <Plus size={18} />
+              <span className="hidden sm:inline">{editingTaskId ? "Update" : "Add"}</span>
+            </button>
+          </div>
 
-                <div className="w-full">
-                  <div className="flex items-center justify-between gap-4">
-                    <h2
-                      className={`text-xl font-bold ${
-                        isMainCompleted
-                          ? "line-through text-gray-500"
-                          : "text-white"
-                      }`}
-                    >
-                      {task.taskTitle}
-                    </h2>
+          {/* Tasks List */}
+          <div className="space-y-4">
+            {filteredTasks.length === 0 ? (
+              <div className="py-12 text-center">
+                <p className="text-slate-400 text-sm">
+                  {searchInput ? "No tasks match your search" : "No tasks yet. Create one to get started!"}
+                </p>
+              </div>
+            ) : (
+              filteredTasks.map((task) => {
+                const isMainCompleted = isTaskCompleted(task);
 
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={() => handleEditTask(task)}
-                        className="text-blue-300 hover:text-blue-200 transition"
-                      >
-                        <Pencil size={18} />
-                      </button>
-
-                      <button
-                        onClick={() => handleDeleteTask(task._id)}
-                        className="opacity-70 hover:opacity-100 text-red-400 hover:text-red-300 transition"
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  </div>
-
-                  {!isMainCompleted && (
-                    <div className="flex items-center gap-2 mt-5">
+                return (
+                  <div
+                    key={task._id}
+                    className="bg-slate-800 border border-slate-700 rounded-lg p-5 shadow-sm hover:shadow-md hover:border-slate-600 transition-all duration-200 group"
+                  >
+                    <div className="flex items-start gap-4">
+                      {/* Checkbox */}
                       <input
-                        type="text"
-                        value={subtaskInputs[task._id] || ""}
-                        onChange={(e) =>
-                          setSubtaskInputs({
-                            ...subtaskInputs,
-                            [task._id]: e.target.value,
-                          })
-                        }
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") handleAddSubtask(task._id);
-                        }}
-                        placeholder="Add subtask..."
-                        className="w-full px-4 py-3 text-sm text-gray-300 bg-[#111111] rounded-2xl outline-none placeholder-gray-500 border border-white/5 focus:border-blue-400/40 transition"
+                        type="checkbox"
+                        checked={isMainCompleted}
+                        onChange={() => handleToggleMainTask(task._id)}
+                        className="mt-1 h-5 w-5 text-blue-500 border-slate-600 rounded cursor-pointer focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-slate-800"
                       />
 
-                      <button
-                        onClick={() => handleAddSubtask(task._id)}
-                        className="px-5 py-3 text-sm font-semibold text-black bg-blue-300 rounded-2xl hover:bg-blue-200 transition"
-                      >
-                        Add
-                      </button>
-                    </div>
-                  )}
+                      {/* Task Content */}
+                      <div className="flex-1 min-w-0">
+                        {/* Task Title and Actions */}
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                          <h2
+                            className={`text-base font-semibold break-words ${
+                              isMainCompleted
+                                ? "line-through text-slate-500"
+                                : "text-slate-100"
+                            }`}
+                          >
+                            {task.taskTitle}
+                          </h2>
 
-                  <div className="pl-5 mt-5 space-y-3 border-l border-gray-700">
-                    {task.subtasks.map((subtask, index) => (
-                      <div
-                        key={subtask._id}
-                        className="flex items-center gap-3 text-sm"
-                      >
-                        <span className="w-5 text-sm font-semibold text-gray-500">
-                          {index + 1}.
-                        </span>
+                          <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 sm:opacity-100">
+                            <button
+                              onClick={() => handleEditTask(task)}
+                              className="p-2 text-slate-500 hover:text-blue-400 hover:bg-slate-700 rounded-md transition-all duration-200"
+                              title="Edit task"
+                            >
+                              <Pencil size={18} />
+                            </button>
 
-                        <input
-                          type="checkbox"
-                          checked={subtask.completed}
-                          onChange={() =>
-                            handleToggleSubtask(task._id, subtask._id)
-                          }
-                          className="h-4 w-4 accent-blue-300 cursor-pointer"
-                        />
+                            <button
+                              onClick={() => handleDeleteTask(task._id)}
+                              className="p-2 text-slate-500 hover:text-red-400 hover:bg-slate-700 rounded-md transition-all duration-200"
+                              title="Delete task"
+                            >
+                              <Trash2 size={18} />
+                            </button>
+                          </div>
+                        </div>
 
-                        <span
-                          className={`${
-                            subtask.completed
-                              ? "line-through text-gray-600"
-                              : "text-gray-400"
-                          }`}
-                        >
-                          {subtask.title}
-                        </span>
+                        {/* Subtask Input (when task not completed) */}
+                        {!isMainCompleted && (
+                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-4 pt-3 border-t border-slate-700">
+                            <input
+                              type="text"
+                              value={subtaskInputs[task._id] || ""}
+                              onChange={(e) =>
+                                setSubtaskInputs({
+                                  ...subtaskInputs,
+                                  [task._id]: e.target.value,
+                                })
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") handleAddSubtask(task._id);
+                              }}
+                              placeholder="Add a subtask..."
+                              className="flex-1 px-3 py-2.5 text-sm bg-slate-700 border border-slate-600 rounded-md text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            />
+
+                            <button
+                              onClick={() => handleAddSubtask(task._id)}
+                              className="px-4 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-slate-800 transition-all duration-200 whitespace-nowrap"
+                            >
+                              Add
+                            </button>
+                          </div>
+                        )}
+
+                        {/* Subtasks List */}
+                        {task.subtasks.length > 0 && (
+                          <div className="space-y-2 pt-3 border-t border-slate-700">
+                            {task.subtasks.map((subtask, index) => (
+                              <div
+                                key={subtask._id}
+                                className="flex items-start gap-3 py-2"
+                              >
+                                <span className="flex-shrink-0 w-6 text-xs font-medium text-slate-600 pt-1">
+                                  {index + 1}.
+                                </span>
+
+                                <input
+                                  type="checkbox"
+                                  checked={subtask.completed}
+                                  onChange={() =>
+                                    handleToggleSubtask(task._id, subtask._id)
+                                  }
+                                  className="mt-1 h-4 w-4 text-blue-500 border-slate-600 rounded cursor-pointer focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-slate-800"
+                                />
+
+                                <span
+                                  className={`text-sm flex-1 break-words ${
+                                    subtask.completed
+                                      ? "line-through text-slate-500"
+                                      : "text-slate-300"
+                                  }`}
+                                >
+                                  {subtask.title}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    ))}
+                    </div>
                   </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+                );
+              })
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

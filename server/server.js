@@ -52,7 +52,8 @@ const httpServer = createServer(app);
 // ======================
 // CLIENT ORIGIN (CORS)
 // ======================
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN;
+console.log("CLIENT_ORIGIN:", CLIENT_ORIGIN);
 
 // ======================
 // SOCKET.IO

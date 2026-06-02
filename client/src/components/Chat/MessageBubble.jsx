@@ -25,7 +25,7 @@ export default function MessageBubble({
         <div
           className={`rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed shadow-md ${
             isSent
-              ? "bg-[#005c4b] text-[#e9edef] rounded-tr-none border border-[#005c4b]/30"
+              ? "bg-[#202c33] text-[#e9edef] rounded-tr-none border border-[#005c4b]/30"
               : "bg-[#202c33] text-[#e9edef] rounded-tl-none border border-[#202c33]/30"
           }`}
         >
@@ -60,7 +60,7 @@ export default function MessageBubble({
           {time && <span className="text-[10px] text-gray-500 font-medium tracking-wide">{time}</span>}
 
           {isSent && (
-            <span className="text-[10px] text-emerald-400/90 font-semibold tracking-wide">
+            <span className="text-[10px] text-blue font-semibold tracking-wide">
               {status || "✓"}
             </span>
           )}

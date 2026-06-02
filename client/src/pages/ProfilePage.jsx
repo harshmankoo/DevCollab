@@ -188,7 +188,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 p-6 text-white lg:p-8">
+    <div className="min-h-screen bg-transparent p-6 text-white lg:p-8">
       <div className="mx-auto flex max-w-7xl flex-col gap-8">
         <header>
           <p className="text-xs font-semibold tracking-[0.3em] text-blue-400">
