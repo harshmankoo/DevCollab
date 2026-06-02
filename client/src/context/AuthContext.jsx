@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import axiosInstance from "../api/axios";
+import { socket } from "../socket/socket";
 
 const AuthContext = createContext(null);
 
@@ -22,6 +23,14 @@ export function AuthProvider({ children }) {
         if (res.data) {
           setUser(res.data);
           localStorage.setItem("user", JSON.stringify(res.data));
+
+          // Establish socket connection and register user for real-time events
+          try {
+            if (!socket.connected) socket.connect();
+            socket.emit("add_user", String(res.data._id));
+          } catch (err) {
+            console.log("Socket register error:", err.message);
+          }
         }
       } catch (err) {
         console.log("Session verification error:", err.message);
@@ -41,6 +50,14 @@ export function AuthProvider({ children }) {
   const login = (userData) => {
     setUser(userData);
     localStorage.setItem("user", JSON.stringify(userData));
+
+    // connect socket and register
+    try {
+      if (!socket.connected) socket.connect();
+      socket.emit("add_user", String(userData._id));
+    } catch (err) {
+      console.log("Socket register error:", err.message);
+    }
   };
 
   const logout = async () => {
@@ -51,6 +68,12 @@ export function AuthProvider({ children }) {
     } finally {
       setUser(null);
       localStorage.removeItem("user");
+      try {
+        socket.emit("remove_user");
+        socket.disconnect();
+      } catch (err) {
+        /* ignore */
+      }
     }
   };
 
