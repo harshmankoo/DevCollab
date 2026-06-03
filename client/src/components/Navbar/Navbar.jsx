@@ -1,6 +1,6 @@
 import { Bell, Search } from "lucide-react";
 import { useLocation } from "react-router-dom";
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import ProfileDropDown from "./ProfileDropDown";
 import { useAuth } from "../../context/AuthContext";
 
@@ -8,7 +8,6 @@ function Navbar() {
   const location = useLocation();
   const { user, loading } = useAuth();
   const [open, setOpen] = useState(false);
-  const profileRef = useRef(null);
 
   const pageTitles = {
     "/dashboard": "Dashboard",
@@ -25,25 +24,6 @@ function Navbar() {
 
   const currentTitle = pageTitles[location.pathname] || "Dashboard";
   const firstLetter = (user?.name || "U").trim().charAt(0).toUpperCase();
-
-  useEffect(() => {
-    if (!open) return;
-
-    const handlePointerDown = (event) => {
-      const el = profileRef?.current;
-      if (!el) return;
-
-      if (!el.contains(event.target)) {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-    };
-  }, [open, profileRef]);
 
   return (
     <div className="relative z-[9999] h-16 overflow-visible bg-[#090a0f]/80 backdrop-blur-xl text-white flex items-center justify-between px-6 border-b border-white/[0.08] shadow-sm">
@@ -71,7 +51,7 @@ function Navbar() {
           <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 bg-blue-500 rounded-full animate-pulse"></span>
         </div>
 
-        <div ref={profileRef} className="relative z-[9999]">
+        <div className="relative z-[9999]">
           {loading ? (
             /* LOADING SKELETON */
             <div className="flex items-center gap-3 animate-pulse px-3 py-1.5">
@@ -112,7 +92,5 @@ function Navbar() {
     </div>
   );
 }
-
-// (Outside-click handling is attached via useEffect inside the component)
 
 export default Navbar;

@@ -110,176 +110,30 @@ function Dashboard() {
 
       <div className="mt-12 space-y-6 max-w-3xl mx-auto">
         {messages.map((item, index) => (
-          <article
+          <div
             key={item._id || index}
-            className="bg-gradient-to-br from-black/60 to-[#071018]/60 border border-white/[0.04] p-6 rounded-3xl text-left shadow-2xl space-y-6 transition-all duration-250"
+            className="bg-[#0e1017] border border-white/[0.08] p-6 rounded-2xl text-left shadow-lg space-y-5"
           >
-            <header>
-              <h3 className="text-blue-300 font-semibold text-xs uppercase tracking-wider mb-1">
+            <div>
+              <h3 className="text-blue-400 font-bold text-xs uppercase tracking-wider mb-1">
                 Question {index + 1}
               </h3>
-              <p className="text-white text-lg font-medium leading-relaxed mt-1">{item.question}</p>
-            </header>
+              <p className="text-white text-sm font-semibold leading-relaxed mt-1">{item.question}</p>
+            </div>
 
-            <section className="pt-2">
-              <h4 className="text-emerald-300 font-bold text-xs uppercase tracking-wider mb-3">
+            <div className="border-t border-white/[0.06] pt-4">
+              <h3 className="text-emerald-400 font-bold text-xs uppercase tracking-wider mb-2">
                 Answer {index + 1}
-              </h4>
-
-              <div className="prose prose-invert max-w-full text-slate-200 text-sm leading-7">
-                {renderRichAnswer(item.answer)}
-              </div>
-            </section>
-          </article>
+              </h3>
+              <p className="text-slate-300 text-xs leading-relaxed whitespace-pre-line bg-black/20 p-4 rounded-xl border border-white/[0.04]">
+                {item.answer}
+              </p>
+            </div>
+          </div>
         ))}
       </div>
     </div>
   );
-}
-
-// Lightweight UI-only renderer for answer text.
-// Supports headings (#), code fences (```), inline code (`), bullet lists (-/*), numbered lists, and paragraphs.
-function renderRichAnswer(answer) {
-  if (!answer && answer !== "") return null;
-
-  const parts = [];
-  const lines = String(answer).replace(/\r\n/g, "\n").split('\n');
-
-  let i = 0;
-  while (i < lines.length) {
-    const line = lines[i];
-
-    // Code fence
-    if (/^```/.test(line)) {
-      const fenceLang = line.replace(/^```/, '').trim();
-      const codeLines = [];
-      i += 1;
-      while (i < lines.length && !/^```/.test(lines[i])) {
-        codeLines.push(lines[i]);
-        i += 1;
-      }
-      // skip closing fence
-      i += 1;
-
-      parts.push(
-        <pre key={parts.length} className="bg-black/70 border border-white/[0.04] rounded-xl p-4 overflow-auto text-xs">
-          <code className="font-mono text-xs leading-relaxed whitespace-pre">{codeLines.join('\n')}</code>
-        </pre>,
-      );
-      continue;
-    }
-
-    // Heading
-    const headingMatch = line.match(/^(#{1,3})\s+(.*)$/);
-    if (headingMatch) {
-      const level = headingMatch[1].length;
-      const text = headingMatch[2];
-      const key = parts.length;
-      if (level === 1) parts.push(<h2 key={key} className="text-white text-lg font-bold mt-2 mb-1">{text}</h2>);
-      else if (level === 2) parts.push(<h3 key={key} className="text-white text-base font-semibold mt-2 mb-1">{text}</h3>);
-      else parts.push(<h4 key={key} className="text-white text-sm font-semibold mt-2 mb-1">{text}</h4>);
-      i += 1;
-      continue;
-    }
-
-    // Bullet list
-    if (/^\s*[-*]\s+/.test(line)) {
-      const items = [];
-      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
-        items.push(lines[i].replace(/^\s*[-*]\s+/, ''));
-        i += 1;
-      }
-      parts.push(
-        <ul key={parts.length} className="list-disc ml-5 space-y-1 text-slate-300">
-          {items.map((it, idx) => (
-            <li key={idx} className="text-sm">{renderInlineCodeAndLinks(it)}</li>
-          ))}
-        </ul>,
-      );
-      continue;
-    }
-
-    // Numbered list
-    if (/^\s*\d+\.\s+/.test(line)) {
-      const items = [];
-      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-        items.push(lines[i].replace(/^\s*\d+\.\s+/, ''));
-        i += 1;
-      }
-      parts.push(
-        <ol key={parts.length} className="list-decimal ml-5 space-y-1 text-slate-300">
-          {items.map((it, idx) => (
-            <li key={idx} className="text-sm">{renderInlineCodeAndLinks(it)}</li>
-          ))}
-        </ol>,
-      );
-      continue;
-    }
-
-    // Empty line -> paragraph break
-    if (line.trim() === "") {
-      parts.push(<div key={parts.length} className="my-2" />);
-      i += 1;
-      continue;
-    }
-
-    // Regular paragraph (possibly multi-line until blank)
-    const paraLines = [line];
-    i += 1;
-    while (i < lines.length && lines[i].trim() !== "") {
-      paraLines.push(lines[i]);
-      i += 1;
-    }
-
-    parts.push(
-      <p key={parts.length} className="text-slate-300 text-sm leading-7 whitespace-pre-wrap">
-        {renderInlineCodeAndLinks(paraLines.join('\n'))}
-      </p>,
-    );
-  }
-
-  return parts;
-}
-
-function renderInlineCodeAndLinks(text) {
-  // Replace inline code `code` with <code>
-  const elements = [];
-  let remaining = text;
-  const inlineCodeRegex = /`([^`]+)`/;
-  while (remaining.length) {
-    const m = remaining.match(inlineCodeRegex);
-    if (!m) {
-      elements.push(remaining);
-      break;
-    }
-    const before = remaining.slice(0, m.index);
-    if (before) elements.push(before);
-    elements.push(<code key={elements.length} className="bg-white/5 border border-white/[0.04] px-1 py-0.5 rounded text-xs font-mono">{m[1]}</code>);
-    remaining = remaining.slice(m.index + m[0].length);
-  }
-
-  // Simple link detection in final strings
-  return elements.map((el, idx) => {
-    if (typeof el !== 'string') return <span key={idx}>{el}</span>;
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    const parts = [];
-    let lastIndex = 0;
-    let match;
-    while ((match = urlRegex.exec(el)) !== null) {
-      const pre = el.slice(lastIndex, match.index);
-      if (pre) parts.push(pre);
-      parts.push(
-        <a key={`${idx}-${match.index}`} href={match[0]} className="text-blue-400 underline" target="_blank" rel="noopener noreferrer">
-          {match[0]}
-        </a>,
-      );
-      lastIndex = match.index + match[0].length;
-    }
-    const rest = el.slice(lastIndex);
-    if (rest) parts.push(rest);
-
-    return <span key={idx}>{parts}</span>;
-  });
 }
 
 export default Dashboard;

@@ -6,7 +6,7 @@ import {
   uploadFile,
   getFiles,
   deleteFile,
-} from "../controllers/fileController.js";
+} from "../Controllers/fileController.js";
 
 const router = express.Router();
 

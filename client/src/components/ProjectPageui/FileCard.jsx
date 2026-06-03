@@ -90,66 +90,18 @@ export default function FileCard({ file, onClick }) {
         </p>
       </div>
 
-      <div className="mt-5 flex gap-3">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onClick();
-          }}
-          className="flex-1 py-2 rounded-xl bg-white/5 border border-white/10
-          text-sm font-medium text-gray-200
-          hover:bg-blue-600 hover:border-blue-600 hover:text-white
-          transition"
-        >
-          View File
-        </button>
-
-        <button
-          onClick={async (e) => {
-            e.stopPropagation();
-
-            if (!file || !file.fileUrl) {
-              alert("File is not available for download.");
-              return;
-            }
-
-            try {
-              const response = await fetch(file.fileUrl, { method: "GET" });
-
-              if (!response.ok) {
-                throw new Error(`Network response was not ok: ${response.status}`);
-              }
-
-              const blob = await response.blob();
-
-              const downloadName = file.name || file.title || "download";
-
-              const blobUrl = window.URL.createObjectURL(blob);
-
-              const a = document.createElement("a");
-              a.href = blobUrl;
-              a.download = downloadName;
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-
-              // cleanup
-              setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
-            } catch (err) {
-              console.error("Download failed:", err);
-              // Fallback: open file in new tab/window
-              try {
-                window.open(file.fileUrl, "_blank", "noopener,noreferrer");
-              } catch (_) {
-                alert("Failed to download file. Please try opening it in a new tab.");
-              }
-            }
-          }}
-          className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm font-medium text-gray-200 hover:bg-green-600 hover:border-green-600 hover:text-white transition"
-        >
-          Download
-        </button>
-      </div>
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick();
+        }}
+        className="mt-5 w-full py-2 rounded-xl bg-white/5 border border-white/10
+        text-sm font-medium text-gray-200
+        hover:bg-blue-600 hover:border-blue-600 hover:text-white
+        transition"
+      >
+        View File
+      </button>
     </div>
   );
 }

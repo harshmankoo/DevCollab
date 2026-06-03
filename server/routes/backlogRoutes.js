@@ -5,7 +5,7 @@ import {
   getAllTasks,
   updateTask,
   deleteTask,
-} from "../controllers/backlogController.js";
+} from "../Controllers/backlogController.js";
 
 const router = express.Router();
 

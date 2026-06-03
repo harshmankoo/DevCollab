@@ -5,7 +5,7 @@ import {
   getProjects,
   getProjectById,
   deleteProject,
-} from "../controllers/projectController.js";
+} from "../Controllers/projectController.js";
 
 const router = express.Router();
 

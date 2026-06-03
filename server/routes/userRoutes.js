@@ -5,7 +5,7 @@ import User from "../models/User.js";
 import {
   getCurrentUser,
   updateProfile,
-} from "../controllers/userController.js";
+} from "../Controllers/userController.js";
 
 const router = express.Router();
 

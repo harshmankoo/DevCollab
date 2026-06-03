@@ -5,7 +5,7 @@ import {
   getAllSnippets,
   updateSnippet,
   deleteSnippet,
-} from "../controllers/snippetController.js";
+} from "../Controllers/snippetController.js";
 
 const router = express.Router();
 

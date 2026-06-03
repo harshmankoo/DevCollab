@@ -9,7 +9,6 @@ import {
   Copy,
   Check,
   Users,
-  Sparkles,
 } from "lucide-react";
 
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -135,14 +134,6 @@ function Sidebar() {
           >
             <Folder size={15} />
             <span>Projects</span>
-          </NavLink>
-
-          <NavLink
-            to="/dashboard"
-            className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 text-xs font-bold uppercase tracking-wider ${isActive ? "bg-blue-600/10 text-blue-400 border border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.15)]" : "text-slate-400 border border-transparent hover:text-slate-200 hover:bg-white/[0.02]"}`}
-          >
-            <Sparkles size={15} />
-            <span>AI Assistant</span>
           </NavLink>
 
           <NavLink

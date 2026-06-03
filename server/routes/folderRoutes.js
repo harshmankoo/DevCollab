@@ -4,7 +4,7 @@ import {
   createFolder,
   getFolders,
   deleteFolder,
-} from "../controllers/folderController.js";
+} from "../Controllers/folderController.js";
 
 const router = express.Router();
 
