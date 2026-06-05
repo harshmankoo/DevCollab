@@ -30,7 +30,7 @@ function Sidebar() {
 
   useEffect(() => {
     if (!user?.workspaceId) return;
-    axiosInstance.get("/workspace/current")
+    axiosInstance.get("/api/workspace/current")
       .then(res => setWorkspace(res.data))
       .catch(() => {});
   }, [user?.workspaceId]);

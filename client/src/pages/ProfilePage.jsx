@@ -59,7 +59,7 @@ export default function ProfilePage() {
 
   const fetchProfile = async () => {
     try {
-      const res = await axiosInstance.get("/profile");
+      const res = await axiosInstance.get("/api/profile");
 
       const user = res.data;
 
@@ -129,7 +129,7 @@ export default function ProfilePage() {
       }
 
       const res = await axiosInstance.put(
-        "/profile",
+        "/api/profile",
         formData,
         {
           headers: {

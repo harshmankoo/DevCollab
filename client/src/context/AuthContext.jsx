@@ -19,7 +19,7 @@ export function AuthProvider({ children }) {
         }
 
         // Fetch fresh profile from backend (automatically uses httpOnly token cookie)
-        const res = await axiosInstance.get("/users/me");
+        const res = await axiosInstance.get("/api/users/me");
         if (res.data) {
           setUser(res.data);
           localStorage.setItem("user", JSON.stringify(res.data));

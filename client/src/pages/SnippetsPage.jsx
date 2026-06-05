@@ -49,7 +49,7 @@ export default function SnippetsPage() {
 
   const fetchSnippets = async () => {
     try {
-      const res = await axiosInstance.get("/snippets");
+      const res = await axiosInstance.get("/api/snippets");
       setSnippets(res.data);
     } catch (error) {
       console.log("Error fetching snippets:", error);
@@ -84,7 +84,7 @@ export default function SnippetsPage() {
         description: formData.description.trim(),
       };
 
-      const res = await axiosInstance.post("/snippets", snippetData);
+      const res = await axiosInstance.post("/api/snippets", snippetData);
       setSnippets((currentSnippets) => [res.data, ...currentSnippets]);
     } catch (error) {
       console.log("Error adding snippet:", error);
@@ -93,7 +93,7 @@ export default function SnippetsPage() {
 
   const handleDeleteSnippet = async (snippetId) => {
     try {
-      await axiosInstance.delete(`/snippets/${snippetId}`);
+      await axiosInstance.delete(`/api/snippets/${snippetId}`);
 
       setSnippets((currentSnippets) =>
         currentSnippets.filter((snippet) => snippet._id !== snippetId)

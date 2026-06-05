@@ -53,7 +53,7 @@ export default function ProjectPage() {
 
   const fetchFiles = async () => {
     try {
-      const res = await api.get(`/files/project/${projectId}`);
+      const res = await api.get(`/api/files/project/${projectId}`);
 
       setFiles(res.data);
     } catch (error) {
@@ -67,7 +67,7 @@ export default function ProjectPage() {
 
   const fetchFolders = async () => {
     try {
-      const res = await api.get(`/folders/project/${projectId}`);
+      const res = await api.get(`/api/folders/project/${projectId}`);
 
       setFolders(res.data);
     } catch (error) {
@@ -92,7 +92,7 @@ export default function ProjectPage() {
     if (!folderName.trim()) return;
 
     try {
-      const res = await api.post("/folders", {
+      const res = await api.post("/api/folders", {
         name: folderName,
         description: "No description",
         projectId,
@@ -156,7 +156,7 @@ export default function ProjectPage() {
       formData.append("folderId", selectedFolder?._id || "");
       formData.append("relativePath", file.webkitRelativePath || file.name);
 
-      const res = await api.post("/files/upload", formData);
+      const res = await api.post("/api/files/upload", formData);
 
       uploadedFiles.push(res.data);
     }
@@ -212,7 +212,7 @@ export default function ProjectPage() {
           ? `${rootFolderName}-${Date.now()}`
           : rootFolderName;
 
-        const folderRes = await api.post("/folders", {
+        const folderRes = await api.post("/api/folders", {
           name: folderNameToCreate,
           description: "Uploaded Folder",
           projectId,
@@ -240,7 +240,7 @@ export default function ProjectPage() {
         formData.append("folderId", folderId);
         formData.append("relativePath", relativePath);
 
-        const res = await api.post("/files/upload", formData);
+        const res = await api.post("/api/files/upload", formData);
         uploadedFileIds.push(res.data._id);
 
         setFolderUploadProgress({ uploaded: index + 1, total: uploadedFiles.length });
@@ -261,7 +261,7 @@ export default function ProjectPage() {
         await Promise.all(
           uploadedFileIds.map(async (fileId) => {
             try {
-              await api.delete(`/files/${fileId}`);
+              await api.delete(`/api/files/${fileId}`);
             } catch (cleanupError) {
               console.log("Cleanup file delete error:", cleanupError);
             }
@@ -271,7 +271,7 @@ export default function ProjectPage() {
 
       if (createdFolder) {
         try {
-          await api.delete(`/folders/${createdFolder._id}`);
+          await api.delete(`/api/folders/${createdFolder._id}`);
           setFolders((prev) =>
             prev.filter((folder) => folder._id !== createdFolder._id),
           );
@@ -299,7 +299,7 @@ export default function ProjectPage() {
     if (!confirmDelete) return;
 
     try {
-      await api.delete(`/files/${fileId}`);
+      await api.delete(`/api/files/${fileId}`);
 
       setFiles((prev) => prev.filter((file) => file._id !== fileId));
 
@@ -326,7 +326,7 @@ export default function ProjectPage() {
       setFolderDeletingId(folderId);
       setFolderDeleteError("");
 
-      await api.delete(`/folders/${folderId}`);
+      await api.delete(`/api/folders/${folderId}`);
 
       setFolders((prev) => prev.filter((folder) => folder._id !== folderId));
       setFiles((prev) =>

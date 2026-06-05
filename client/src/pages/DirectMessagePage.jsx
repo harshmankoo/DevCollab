@@ -32,7 +32,7 @@ export default function DirectMessages() {
 
     const fetchUsers = async () => {
       try {
-        const res = await axiosInstance.get("/users");
+        const res = await axiosInstance.get("/api/users");
         const data = res.data;
 
 
@@ -178,7 +178,7 @@ export default function DirectMessages() {
 
     const fetchMessages = async () => {
       try {
-        const res = await axiosInstance.get(`/messages/${currentUser._id}/${selectedUser._id}`);
+        const res = await axiosInstance.get(`/api/messages/${currentUser._id}/${selectedUser._id}`);
         const data = res.data;
 
         setMessagesByUser((prev) => ({

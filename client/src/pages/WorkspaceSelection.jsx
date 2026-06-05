@@ -25,11 +25,11 @@ function WorkspaceSelection() {
     if (!inviteCode.trim()) return setStatus({ type: "error", text: "Invite code is required" });
 
     try {
-      const response = await axiosInstance.post("/workspace/join", { inviteCode: inviteCode.trim() });
+      const response = await axiosInstance.post("/api/workspace/join", { inviteCode: inviteCode.trim() });
       setStatus({ type: "success", text: "Joined workspace successfully!" });
 
       // Fetch updated user profile (now has workspaceId)
-      const userRes = await axiosInstance.get("/users/me");
+      const userRes = await axiosInstance.get("/api/users/me");
       updateUserState(userRes.data);
 
       setTimeout(() => navigate("/dashboard"), 800);
@@ -46,11 +46,11 @@ function WorkspaceSelection() {
     if (!workspaceName.trim()) return setStatus({ type: "error", text: "Workspace name is required" });
 
     try {
-      await axiosInstance.post("/workspace/create", { name: workspaceName.trim() });
+      await axiosInstance.post("/api/workspace/create", { name: workspaceName.trim() });
       setStatus({ type: "success", text: "Workspace created successfully!" });
 
       // Fetch updated user profile (now has workspaceId)
-      const userRes = await axiosInstance.get("/users/me");
+      const userRes = await axiosInstance.get("/api/users/me");
       updateUserState(userRes.data);
 
       setTimeout(() => navigate("/dashboard"), 800);
