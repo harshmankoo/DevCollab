@@ -419,7 +419,7 @@ export default function ProjectPage() {
   // =========================
 
   return (
-    <div className="w-full min-h-screen bg-[#0b0f17] p-8 text-white">
+    <div className="w-full min-h-screen bg-[#0b0f17] p-4 sm:p-8 text-white">
       {/* HEADER */}
 
       <div className="mb-8">
@@ -692,7 +692,7 @@ export default function ProjectPage() {
           </div>
 
           {!selectedFile ? (
-            <div className="h-[500px] flex items-center justify-center text-gray-500">
+            <div className="min-h-[200px] sm:min-h-[300px] flex items-center justify-center text-gray-500">
               No file selected
             </div>
           ) : (
@@ -710,7 +710,7 @@ export default function ProjectPage() {
                   <img
                     src={previewUrl}
                     alt={selectedFile.name}
-                    className="w-full h-[350px] object-contain"
+                    className="w-full max-h-[60vh] md:max-h-[350px] object-contain"
                   />
                 )}
 
@@ -718,7 +718,7 @@ export default function ProjectPage() {
                   <iframe
                     src={previewUrl}
                     title={selectedFile.name}
-                    className="w-full h-[420px]"
+                    className="w-full max-h-[70vh] md:h-[420px]"
                   />
                 )}
 
@@ -728,7 +728,7 @@ export default function ProjectPage() {
                   selectedFile.name?.endsWith(".json") ||
                   selectedFile.name?.endsWith(".txt") ||
                   selectedFile.name?.endsWith(".md")) && (
-                  <pre className="h-[420px] overflow-auto p-4 text-xs text-green-300 whitespace-pre-wrap">
+                  <pre className="max-h-[70vh] md:h-[420px] overflow-auto p-4 text-xs text-green-300 whitespace-pre-wrap">
                     {fileContent || "Loading..."}
                   </pre>
                 )}

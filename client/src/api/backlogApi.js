@@ -1,6 +1,6 @@
 import axiosInstance from "./axios";
 
-const API_URL = "http://localhost:5000/api/backlog";
+const API_URL = "/api/backlog";
 
 export const getTasks = () => axiosInstance.get(API_URL);
 

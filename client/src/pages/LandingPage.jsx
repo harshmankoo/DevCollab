@@ -10,27 +10,21 @@ function LandingPage() {
   return (
     <>
       <div className="min-h-screen bg-[#0f0f0f] flex flex-col justify-start items-center relative">
-        {" "}
         {/* background */}
-        <section className="fixed top-0 z-50 flex justify-center w-full bg-transparent border-b h-14 backdrop-blur-md border-white/10">
-          <nav className="flex items-center justify-between w-full h-full ">
-            <div className="flex gap-8">
-              <div className="pl-2 text-xl font-semibold text-blue-400 cursor-pointer">
+        <section className="fixed top-0 z-50 w-full bg-transparent border-b backdrop-blur-md border-white/10">
+          <nav className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
+            <div className="flex items-center gap-6">
+              <div className="text-lg font-semibold text-blue-400 cursor-pointer">
                 DevCollab
-              </div>{" "}
-              {/* logo */}
-              <div className="flex justify-center gap-6">
-                <div className="flex items-center justify-center text-sm text-gray-400">
-                  Features
-                </div>
-                <div className="flex items-center justify-center text-sm text-gray-400">
-                  Community
-                </div>
+              </div>
+
+              <div className="hidden sm:flex items-center gap-6 text-sm text-gray-400">
+                <div>Features</div>
+                <div>Community</div>
               </div>
             </div>
 
-            <div className="flex items-center justify-center gap-5 pr-1">
-              {/* Theme toggle */}
+            <div className="flex items-center gap-3">
               <button
                 onClick={() => toggleTheme()}
                 aria-label="Toggle theme"
@@ -43,53 +37,54 @@ function LandingPage() {
                 )}
               </button>
 
-              <Link to="/login">
-                <button className="flex items-center justify-center h-8 font-semibold text-white border border-gray-500 rounded-lg w-22 hover:bg-gray-500 cursor-pointer">
-                  Sign In
-                </button>
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link to="/login">
+                  <button className="px-3 py-1.5 font-semibold text-white border border-gray-500 rounded-lg hover:bg-gray-500 cursor-pointer text-sm">
+                    Sign In
+                  </button>
+                </Link>
 
-              <Link to="/register">
-                <button className="flex items-center justify-center h-8 font-semibold text-black bg-blue-400 rounded-lg w-30 hover:bg-blue-500 hover:text-white cursor-pointer">
-                  Get Started
-                </button>
-              </Link>
+                <Link to="/register">
+                  <button className="px-3 py-1.5 font-semibold text-black bg-blue-400 rounded-lg hover:bg-blue-500 hover:text-white cursor-pointer text-sm">
+                    Get Started
+                  </button>
+                </Link>
+              </div>
             </div>
           </nav>
         </section>
-        <section className="flex flex-col items-center justify-start text-center h-110 w-250 mt-30">
+
+        <section className="w-full max-w-7xl mx-auto px-4 py-20 sm:py-24 text-center">
           <div className="py-1 mb-6 text-xs text-gray-300 border rounded-lg bg-white/10 border-white/10 px-7 ">
             VERSION V1.0.4 STABLE LIVE
           </div>
 
-          <div className="max-w-5xl text-5xl font-bold leading-tight md:text-7xl text-amber-50">
-            <span className="">
-              Accelerating <br />
-              Engineering{" "}
-            </span>
-            <span className="text-blue-400">Velocity</span>
-          </div>
+          <div className="max-w-5xl mx-auto">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight text-amber-50">
+              Accelerating
+              <br />
+              Engineering <span className="text-blue-400">Velocity</span>
+            </h1>
 
-          <p className="max-w-2xl mt-6 text-base text-gray-400 ">
-            The singular, living terminal for modern development teams, Connect,
-            atmospheric precielon and real-time code, and deploy with
-            atmospheric precision and real-time <br />
-            synchronization.
-          </p>
+            <p className="max-w-2xl mx-auto mt-6 text-sm sm:text-base text-gray-400 leading-relaxed">
+              The singular, living terminal for modern development teams — connect
+              your team, collaborate in real-time, and ship with confidence.
+            </p>
 
-          <div className="flex items-center gap-4 mt-8">
-            <Link to="/login">
-              <button className="flex items-center justify-center px-6 py-3 font-semibold text-black bg-blue-400 rounded-xl hover:bg-blue-500 cursor-pointer">
-                Get Started →
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
+              <Link to="/login">
+                <button className="w-full sm:w-auto px-6 py-3 font-semibold text-black bg-blue-400 rounded-xl hover:bg-blue-500 cursor-pointer">
+                  Get Started →
+                </button>
+              </Link>
+
+              <button className="w-full sm:w-auto px-6 py-3 font-semibold text-white border bg-white/10 rounded-xl border-white/10 hover:bg-gray-500 cursor-pointer">
+                View Documentation
               </button>
-            </Link>
-
-            <button className="px-6 py-3 font-semibold text-white border bg-white/10 rounded-xl border-white/10 hover:bg-gray-500 cursor-pointer">
-              View Documentation
-            </button>
+            </div>
           </div>
         </section>
-        <div className="bg-black h-[360px] w-full max-w-[960px] overflow-hidden rounded-2xl mx-auto ">
+        <div className="bg-black w-full max-w-4xl overflow-hidden rounded-2xl mx-auto">
           <img
             className="object-cover w-full h-full"
             src={LandingPageImg}

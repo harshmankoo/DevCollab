@@ -1,7 +1,8 @@
 import { io } from "socket.io-client";
 
-const BACKEND = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/api\/?$/, "");
-
+const BACKEND =
+  import.meta.env.VITE_BACKEND_URL.replace(/\/api\/?$/, "");
+  
 export const socket = io(BACKEND, {
   autoConnect: false,
   forceNew: true,
