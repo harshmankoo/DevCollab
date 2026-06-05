@@ -97,7 +97,7 @@ function Sidebar() {
 
     try {
 
-      await axiosInstance.post("/auth/logout");
+      await axiosInstance.post("/api/auth/logout");
 
       navigate("/login");
 

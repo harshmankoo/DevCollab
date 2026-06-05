@@ -62,7 +62,7 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      await axiosInstance.post("/auth/logout");
+      await axiosInstance.post("/api/auth/logout");
     } catch (err) {
       console.log("Backend logout error:", err.message);
     } finally {

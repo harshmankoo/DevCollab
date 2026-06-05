@@ -62,7 +62,7 @@ function Register() {
     try {
       console.log(data);
 
-      const response = await axiosInstance.post("/auth/register", {
+      const response = await axiosInstance.post("/api/auth/register", {
         name: data.name,
         email: data.email,
         password: data.password,
